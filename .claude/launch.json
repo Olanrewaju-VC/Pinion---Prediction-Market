@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "pinion-web", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "@pinion/web", "dev"], "port": 3000 }
+  ]
+}

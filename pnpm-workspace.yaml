@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Only these packages may run install scripts (esbuild is a dependency of tsx/vitest)
+allowBuilds:
+  esbuild: true

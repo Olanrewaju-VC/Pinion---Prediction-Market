@@ -1,0 +1,109 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { primaryGroup } from "@pinion/exchange";
+import { Icon } from "@/components/Icon";
+import { OrderTicket } from "@/components/OrderTicket";
+import { Shell } from "@/components/Shell";
+import { FEE_USD, FX, MIN_ORDER_NGN } from "@/lib/config";
+import { market } from "@/lib/exchange";
+import { groupTitle, toTicketGroup } from "@/lib/ticket";
+import { leagueLabel, ngnFromUsd, pct, status, volume } from "@/lib/view";
+
+export const revalidate = 5;
+
+export default async function EventPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ symbol: string }>;
+  searchParams: Promise<{ pick?: string; side?: string }>;
+}) {
+  const { symbol } = await params;
+  const { pick, side } = await searchParams;
+  const em = await market().getEventMarket(decodeURIComponent(symbol));
+  if (!em) notFound();
+
+  const st = status(em.event);
+  const main = primaryGroup(em);
+  const book = main?.outcomes[0] ? await market().getBook(main.outcomes[0].instrument.symbol, 6).catch(() => null) : null;
+  const tickets = em.groups.filter((g) => g.tradable).map(toTicketGroup);
+
+  const ticket = (
+    <OrderTicket
+      groups={tickets}
+      ngnPerUsd={FX.ngnPerUsd.toString()}
+      feeUsd={FEE_USD}
+      minOrderNgn={MIN_ORDER_NGN}
+      initialSymbol={pick}
+      initialSide={side === "no" ? "no" : "yes"}
+    />
+  );
+
+  return (
+    <Shell rail={ticket}>
+      <Link href="/markets" className="min-h-[44px] inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary">
+        <Icon name="arrow_back" size={18} /> Markets
+      </Link>
+
+      <header className="flex flex-col gap-gutter-sm">
+        <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {leagueLabel(em.event)} · {st.live ? "LIVE" : st.label}
+        </span>
+        <h1 className="font-headline text-headline-lg">{em.event.name}</h1>
+        {em.event.venue && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{em.event.venue}</p>}
+      </header>
+
+      {em.groups.length === 0 && <p>No markets are open for this event.</p>}
+
+      {em.groups.map((g) => (
+        <section key={g.key} aria-label={groupTitle(g)} className="flex flex-col gap-gutter-sm">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-headline text-headline-sm">{groupTitle(g)}</h2>
+            <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Vol {volume(g.volumeUsd)}</span>
+          </div>
+          <ul className="flex flex-col gap-gutter-sm">
+            {g.outcomes.map((o) => (
+              <li key={o.instrument.symbol} className="rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+                <div className="min-w-0">
+                  <p className="font-title text-title-md truncate">{o.label}</p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                    {pct(o.probability)} chance · {ngnFromUsd(o.buyPriceUsd)} per contract
+                  </p>
+                </div>
+                {o.instrument.tradable && o.buyPriceUsd ? (
+                  <Link
+                    href={`/events/${em.event.symbol}?pick=${encodeURIComponent(o.instrument.symbol)}&side=yes`}
+                    className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-1 shrink-0"
+                  >
+                    <Icon name="check" size={16} /> YES {ngnFromUsd(o.buyPriceUsd)}
+                  </Link>
+                ) : (
+                  <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No price</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {book && (book.bids.length > 0 || book.asks.length > 0) && main?.outcomes[0] && (
+        <section aria-label="Order book" className="flex flex-col gap-gutter-sm">
+          <h2 className="font-headline text-headline-sm">Order book · {main.outcomes[0].label}</h2>
+          <div className="grid grid-cols-2 gap-gutter-md font-body text-body-sm tabular-nums">
+            {([["Buyers (bids)", book.bids], ["Sellers (asks)", book.asks]] as const).map(([title, rows]) => (
+              <div key={title} className="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{title}</span>
+                {rows.length === 0 && <span>—</span>}
+                {rows.map((r) => (
+                  <div key={r.price} className="flex justify-between"><span>{ngnFromUsd(r.price)}</span><span>{Number(r.quantity).toLocaleString("en-NG")}</span></div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="lg:hidden rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg">{ticket}</div>
+    </Shell>
+  );
+}

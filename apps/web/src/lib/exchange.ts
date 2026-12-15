@@ -1,0 +1,16 @@
+import { BASE_URLS, createMarketData, createMockExchange, createPublicClient, type PublicMarketData } from "@pinion/exchange";
+
+export type ExchangeMode = "live-public" | "sandbox" | "mock";
+export const MODE = (process.env.EXCHANGE_MODE ?? "live-public") as ExchangeMode;
+
+let cached: PublicMarketData | undefined;
+
+/** One place that decides which exchange the site talks to. Swap with EXCHANGE_MODE. */
+export function market(): PublicMarketData {
+  if (cached) return cached;
+  cached =
+    MODE === "mock"
+      ? createMockExchange().market
+      : createMarketData(createPublicClient({ baseUrl: BASE_URLS[MODE], revalidate: 5 }));
+  return cached;
+}
