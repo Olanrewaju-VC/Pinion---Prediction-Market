@@ -9,3 +9,7 @@ coverage
 .vercel
 *.log
 .DS_Store
+
+# Business documents: kept out of this public repo
+PRD.md
+STITCH_PROMPT.md
