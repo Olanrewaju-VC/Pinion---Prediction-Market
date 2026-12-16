@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import { assertMayDeposit } from "./limits";
 import { mutation, query } from "./_generated/server";
 
 /** Test mode is a Convex environment variable, so it can be switched off without a code change. */
@@ -25,6 +26,7 @@ export const topUp = mutation({
       .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
       .unique();
     if (!user) throw new Error("Profile not created yet");
+    await assertMayDeposit(ctx, user, amountNgn * 100);
     await ctx.runMutation(internal.ledger.post, {
       userId: user._id,
       kind: "deposit",

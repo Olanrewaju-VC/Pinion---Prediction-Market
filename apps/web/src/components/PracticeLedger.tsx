@@ -5,9 +5,10 @@ import { Icon } from "./Icon";
 
 type Outcome = { instrument: string; label: string; priceUsd: string; chance: number };
 type Ev = { symbol: string; name: string; league: string; startsAtMs: number; outcomes: Outcome[] };
-type Trade = { id: string; eventName: string; label: string; contracts: string; paid: number; payout: number; result?: "won" | "lost" };
+type Trade = { id: string; chance: number; settleAt: number; eventName: string; label: string; contracts: string; paid: number; payout: number; result?: "won" | "lost" };
 
 const START = 10000;
+const SETTLE_MS = 30_000;
 const KEY = "pinion-practice-v1";
 const box = "rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md";
 
@@ -21,6 +22,18 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
   useEffect(() => {
     try { setTrades(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { /* start fresh */ }
   }, []);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  // Practice results arrive on a timer. The chance of winning is the price paid, which is the market's own chance.
+  useEffect(() => {
+    if (!trades.some((t) => !t.result && (t.settleAt ?? 0) <= now)) return;
+    const next = trades.map((t) => (!t.result && (t.settleAt ?? 0) <= now ? { ...t, result: (Math.random() < (t.chance ?? 0.5) ? "won" : "lost") as "won" | "lost" } : t));
+    setTrades(next);
+    localStorage.setItem(KEY, JSON.stringify(next));
+  }, [now, trades]);
   const save = (t: Trade[]) => { setTrades(t); localStorage.setItem(KEY, JSON.stringify(t)); };
 
   const rate = useMemo(() => fxRate(ngnPerUsd), [ngnPerUsd]);
@@ -36,11 +49,10 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
     if (!pick || !quote?.ok) return;
     const total = Number(quote.totalNgn);
     if (total > cash) return setMsg("Not enough practice cash.");
-    save([{ id: crypto.randomUUID(), eventName: pick.ev.name, label: pick.o.label, contracts: quote.contracts, paid: total, payout: Number(quote.maxPayoutNgn) }, ...trades]);
+    save([{ id: crypto.randomUUID(), chance: Number(pick.o.priceUsd), settleAt: Date.now() + SETTLE_MS, eventName: pick.ev.name, label: pick.o.label, contracts: quote.contracts, paid: total, payout: Number(quote.maxPayoutNgn) }, ...trades]);
     setMsg(`Bought ${formatContracts(quote.contracts)} contracts for ${formatNgn(quote.totalNgn)}.`);
     setPick(null);
   }
-  const settle = (id: string, r: "won" | "lost") => save(trades.map((t) => (t.id === id ? { ...t, result: r } : t)));
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -93,11 +105,7 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
                   {t.result === "won" ? `Won ${formatNgn(String(t.payout))}` : "Lost"}
                 </p>
               ) : (
-                <div className="flex gap-gutter-sm items-center flex-wrap">
-                  <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">End the event as</span>
-                  <button onClick={() => settle(t.id, "won")} className="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">A win</button>
-                  <button onClick={() => settle(t.id, "lost")} className="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">A loss</button>
-                </div>
+                <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Result in {Math.max(0, Math.ceil((t.settleAt - now) / 1000))}s</p>
               )}
             </div>
           ))}

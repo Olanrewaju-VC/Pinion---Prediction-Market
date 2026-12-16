@@ -1,9 +1,12 @@
 import { fxRate, quoteBySpend } from "@pinion/money";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, internalMutation, mutation, query } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { action, internalMutation, internalQuery, type MutationCtx, query } from "./_generated/server";
+import { assertMayTrade } from "./limits";
 import { isTestMode } from "./testMode";
 
+const settleSeconds = () => Number(process.env.TEST_SETTLE_SECONDS ?? "60");
 const toKobo = (ngn: string) => Math.round(Number(ngn) * 100);
 
 /**
@@ -87,6 +90,8 @@ export const record = internalMutation({
     const user = await ctx.db.query("users").withIndex("by_clerkId", (q) => q.eq("clerkId", a.clerkId)).unique();
     if (!user) throw new Error("Profile not created yet");
 
+    await assertMayTrade(ctx, user, a.stakeKobo + a.feeKobo);
+
     const dup = await ctx.db.query("orders").withIndex("by_clientOid", (q) => q.eq("clientOid", a.clientOid)).unique();
     if (dup) return dup._id;
 
@@ -107,7 +112,7 @@ export const record = internalMutation({
       });
     }
     const { clerkId: _c, ...rest } = a;
-    return await ctx.db.insert("orders", { ...rest, userId: user._id, status: "filled", createdAt: Date.now() });
+    return await ctx.db.insert("orders", { ...rest, userId: user._id, status: "filled", createdAt: Date.now(), settleAt: Date.now() + settleSeconds() * 1000 });
   },
 });
 
@@ -122,30 +127,86 @@ export const mine = query({
   },
 });
 
-/**
- * TEST MODE ONLY: pretend the event ended. A win pays the full contract value, a loss pays nothing.
- * Real settlement will come from the exchange's official result, never from the customer.
- */
-export const testSettle = mutation({
-  args: { orderId: v.id("orders"), result: v.union(v.literal("win"), v.literal("lose")) },
-  handler: async (ctx, { orderId, result }) => {
-    if (!isTestMode()) throw new Error("Test settlement is switched off");
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not signed in");
-    const user = await ctx.db.query("users").withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject)).unique();
-    const order = await ctx.db.get(orderId);
-    if (!user || !order || order.userId !== user._id) throw new Error("Order not found");
-    if (order.status !== "filled") return; // already settled: do nothing twice
 
-    if (result === "win") {
-      await ctx.runMutation(internal.ledger.post, {
-        userId: user._id,
-        kind: "settlement",
-        amountKobo: order.maxPayoutKobo,
-        ref: `${order.clientOid}:settle`,
-        note: `Won: ${order.label}`,
-      });
+async function settle(ctx: MutationCtx, order: Doc<"orders">, win: boolean) {
+  if (order.status !== "filled") return;
+  if (win) {
+    await ctx.runMutation(internal.ledger.post, {
+      userId: order.userId,
+      kind: "settlement",
+      amountKobo: order.maxPayoutKobo,
+      ref: `${order.clientOid}:settle`,
+      note: `Won: ${order.label}`,
+    });
+  }
+  await ctx.db.patch(order._id, { status: win ? "won" : "lost", settledAt: Date.now() });
+}
+
+/**
+ * TEST MODE: every open position gets a simulated result once its timer is up. The chance of winning is the
+ * price paid, which is what the market says the chance is. Real settlement will use the exchange's official result.
+ */
+export const settleDue = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    if (!isTestMode()) return 0;
+    const now = Date.now();
+    const open = await ctx.db.query("orders").filter((q) => q.eq(q.field("status"), "filled")).take(200);
+    let n = 0;
+    for (const o of open) {
+      if ((o.settleAt ?? o.createdAt) > now) continue;
+      await settle(ctx, o, Math.random() < Number(o.priceUsd));
+      n++;
     }
-    await ctx.db.patch(orderId, { status: result === "win" ? "won" : "lost", settledAt: Date.now() });
+    return n;
+  },
+});
+
+/** Sells an open position back at the live bid price (test mode). */
+export const sell = action({
+  args: { orderId: v.id("orders") },
+  handler: async (ctx, { orderId }): Promise<{ ok: true; proceedsNgn: string } | { ok: false; error: string }> => {
+    if (!isTestMode()) return { ok: false, error: "Selling is switched off" };
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return { ok: false, error: "Sign in first" };
+    const order = await ctx.runQuery(internal.orders.getOwned, { orderId, clerkId: identity.subject });
+    if (!order) return { ok: false, error: "Order not found" };
+    if (order.status !== "filled") return { ok: false, error: "This position is already settled" };
+
+    const res = await fetch(`https://api.crypto.com/fcm/v1/public/get-tickers?instrument_names=${encodeURIComponent(order.instrument)}`);
+    const json = (await res.json()) as { result?: { data: Array<{ b: string | null }> } };
+    const bid = json.result?.data?.[0]?.b;
+    if (!bid || Number(bid) <= 0) return { ok: false, error: "No one is buying this outcome right now" };
+
+    const rate = fxRate(process.env.FX_USD_NGN ?? "1500");
+    const proceedsKobo = Math.floor(Number(order.contracts) * Number(bid) * Number(rate.ngnPerUsd) * 100);
+    if (proceedsKobo <= 0) return { ok: false, error: "Too small to sell" };
+    await ctx.runMutation(internal.orders.closeAtBid, { orderId, proceedsKobo });
+    return { ok: true, proceedsNgn: (proceedsKobo / 100).toFixed(2) };
+  },
+});
+
+export const getOwned = internalQuery({
+  args: { orderId: v.id("orders"), clerkId: v.string() },
+  handler: async (ctx, { orderId, clerkId }) => {
+    const user = await ctx.db.query("users").withIndex("by_clerkId", (q) => q.eq("clerkId", clerkId)).unique();
+    const order = await ctx.db.get(orderId);
+    return user && order && order.userId === user._id ? order : null;
+  },
+});
+
+export const closeAtBid = internalMutation({
+  args: { orderId: v.id("orders"), proceedsKobo: v.number() },
+  handler: async (ctx, { orderId, proceedsKobo }) => {
+    const order = await ctx.db.get(orderId);
+    if (!order || order.status !== "filled") return;
+    await ctx.runMutation(internal.ledger.post, {
+      userId: order.userId,
+      kind: "settlement",
+      amountKobo: proceedsKobo,
+      ref: `${order.clientOid}:sold`,
+      note: `Sold: ${order.label}`,
+    });
+    await ctx.db.patch(orderId, { status: "sold", soldKobo: proceedsKobo, settledAt: Date.now() });
   },
 });

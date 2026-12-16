@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 
 const LINKS = [
   { href: "/wallet", icon: "account_balance_wallet", label: "Wallet" },
+  { href: "/account/limits", icon: "tune", label: "Limits and breaks" },
   { href: "/account/kyc", icon: "verified_user", label: "Verify your identity" },
   { href: "/demo", icon: "school", label: "Practice with real events" },
   { href: "/faq", icon: "help", label: "FAQ" },

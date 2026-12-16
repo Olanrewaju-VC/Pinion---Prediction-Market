@@ -17,6 +17,11 @@ export default defineSchema({
     createdAt: v.number(),
     /** Set when the person confirms they are 18+, live in Nigeria and understand the risk (PRD 6.1) */
     riskAcceptedAt: v.optional(v.number()),
+    /** Responsible-trading controls the customer sets themselves */
+    dailyDepositLimitKobo: v.optional(v.number()),
+    weeklyLossLimitKobo: v.optional(v.number()),
+    cooloffUntil: v.optional(v.number()),
+    excludedUntil: v.optional(v.number()),
   }).index("by_clerkId", ["clerkId"]),
 
   wallets: defineTable({
@@ -44,8 +49,11 @@ export default defineSchema({
     stakeKobo: v.number(),
     feeKobo: v.number(),
     maxPayoutKobo: v.number(),
-    status: v.union(v.literal("filled"), v.literal("won"), v.literal("lost")),
+    status: v.union(v.literal("filled"), v.literal("won"), v.literal("lost"), v.literal("sold")),
     settledAt: v.optional(v.number()),
+    /** Test mode: when the simulated result arrives */
+    settleAt: v.optional(v.number()),
+    soldKobo: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index("by_clientOid", ["clientOid"])
