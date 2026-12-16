@@ -42,7 +42,7 @@ export function Shell({ children, rail, wide = false }: { children: ReactNode; r
             <Suspense fallback={null}><HeaderSearch /></Suspense>
           </div>
           <div className="pt-gutter-sm">
-            <Suspense fallback={<HeaderTabs />}><CategoryTabs /></Suspense>
+            <Suspense fallback={<Suspense fallback={null}><HeaderTabs /></Suspense>}><CategoryTabs /></Suspense>
           </div>
           <Suspense fallback={null}><NavProgress /></Suspense>
         </header>
