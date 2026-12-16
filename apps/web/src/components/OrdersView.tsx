@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { formatContracts, formatNgn } from "@pinion/money";
 import { api } from "../../convex/_generated/api";
@@ -11,17 +11,29 @@ const ngn = (kobo: number) => formatNgn(kobo / 100, { fixed: true });
 export function PortfolioView() {
   const orders = useQuery(api.orders.mine);
   const wallet = useQuery(api.ledger.myWallet);
+  const testMode = useQuery(api.testMode.status);
+  const settle = useMutation(api.orders.testSettle);
   if (orders === undefined) return <p>Loading…</p>;
-  const invested = orders.reduce((s, o) => s + o.stakeKobo + o.feeKobo, 0);
-  const potential = orders.reduce((s, o) => s + o.maxPayoutKobo, 0);
+  const open = orders.filter((o) => o.status === "filled");
+  const invested = open.reduce((s, o) => s + o.stakeKobo + o.feeKobo, 0);
+  const potential = open.reduce((s, o) => s + o.maxPayoutKobo, 0);
+  const realised = orders
+    .filter((o) => o.status !== "filled")
+    .reduce((s, o) => s + (o.status === "won" ? o.maxPayoutKobo : 0) - o.stakeKobo - o.feeKobo, 0);
 
   return (
     <div className="flex flex-col gap-gutter-lg">
       <section className={box} aria-label="Summary">
-        <div className="grid grid-cols-3 gap-gutter-md tabular-nums">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md tabular-nums">
           <div><p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Cash</p><p className="font-numeric text-numeric-md">{wallet ? ngn(wallet.availableKobo) : "—"}</p></div>
           <div><p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Invested</p><p className="font-numeric text-numeric-md">{ngn(invested)}</p></div>
-          <div><p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Max payout</p><p className="font-numeric text-numeric-md">{ngn(potential)}</p></div>
+          <div><p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Pays if right</p><p className="font-numeric text-numeric-md">{ngn(potential)}</p></div>
+          <div>
+            <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Settled profit</p>
+            <p className={`font-numeric text-numeric-md ${realised > 0 ? "text-light-success dark:text-dark-success" : realised < 0 ? "text-light-error dark:text-dark-error" : ""}`}>
+              {formatNgn(realised / 100, { fixed: true, sign: true })}
+            </p>
+          </div>
         </div>
       </section>
       <section className="flex flex-col gap-gutter-sm" aria-label="Positions">
@@ -41,6 +53,20 @@ export function PortfolioView() {
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                 {formatContracts(o.contracts)} contracts · paid {ngn(o.stakeKobo + o.feeKobo)} · pays {ngn(o.maxPayoutKobo)} if right
               </p>
+              {o.status === "filled" && testMode?.enabled && (
+                <div className="flex gap-gutter-sm flex-wrap items-center">
+                  <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Test: end the event as</span>
+                  <button onClick={() => settle({ orderId: o._id, result: "win" })} className="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">A win</button>
+                  <button onClick={() => settle({ orderId: o._id, result: "lose" })} className="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">A loss</button>
+                </div>
+              )}
+              {o.status !== "filled" && (
+                <p className={`font-label text-label-md tabular-nums ${o.status === "won" ? "text-light-success dark:text-dark-success" : "text-light-error dark:text-dark-error"}`}>
+                  {o.status === "won"
+                    ? `Won. Paid out ${ngn(o.maxPayoutKobo)}, profit ${formatNgn((o.maxPayoutKobo - o.stakeKobo - o.feeKobo) / 100, { fixed: true, sign: true })}`
+                    : `Lost ${ngn(o.stakeKobo + o.feeKobo)}`}
+                </p>
+              )}
             </div>
           ))
         )}

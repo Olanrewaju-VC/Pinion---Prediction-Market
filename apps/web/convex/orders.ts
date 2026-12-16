@@ -1,7 +1,7 @@
 import { fxRate, quoteBySpend } from "@pinion/money";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, internalMutation, query } from "./_generated/server";
+import { action, internalMutation, mutation, query } from "./_generated/server";
 import { isTestMode } from "./testMode";
 
 const toKobo = (ngn: string) => Math.round(Number(ngn) * 100);
@@ -119,5 +119,33 @@ export const mine = query({
     const user = await ctx.db.query("users").withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject)).unique();
     if (!user) return [];
     return await ctx.db.query("orders").withIndex("by_user", (q) => q.eq("userId", user._id)).order("desc").take(100);
+  },
+});
+
+/**
+ * TEST MODE ONLY: pretend the event ended. A win pays the full contract value, a loss pays nothing.
+ * Real settlement will come from the exchange's official result, never from the customer.
+ */
+export const testSettle = mutation({
+  args: { orderId: v.id("orders"), result: v.union(v.literal("win"), v.literal("lose")) },
+  handler: async (ctx, { orderId, result }) => {
+    if (!isTestMode()) throw new Error("Test settlement is switched off");
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not signed in");
+    const user = await ctx.db.query("users").withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject)).unique();
+    const order = await ctx.db.get(orderId);
+    if (!user || !order || order.userId !== user._id) throw new Error("Order not found");
+    if (order.status !== "filled") return; // already settled: do nothing twice
+
+    if (result === "win") {
+      await ctx.runMutation(internal.ledger.post, {
+        userId: user._id,
+        kind: "settlement",
+        amountKobo: order.maxPayoutKobo,
+        ref: `${order.clientOid}:settle`,
+        note: `Won: ${order.label}`,
+      });
+    }
+    await ctx.db.patch(orderId, { status: result === "win" ? "won" : "lost", settledAt: Date.now() });
   },
 });

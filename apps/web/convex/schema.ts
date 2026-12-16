@@ -44,7 +44,8 @@ export default defineSchema({
     stakeKobo: v.number(),
     feeKobo: v.number(),
     maxPayoutKobo: v.number(),
-    status: v.literal("filled"),
+    status: v.union(v.literal("filled"), v.literal("won"), v.literal("lost")),
+    settledAt: v.optional(v.number()),
     createdAt: v.number(),
   })
     .index("by_clientOid", ["clientOid"])

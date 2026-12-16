@@ -3,6 +3,7 @@ import { isInPlay } from "@pinion/exchange";
 import { EventCard } from "@/components/EventCard";
 import { Shell } from "@/components/Shell";
 import { SportChips } from "@/components/SportChips";
+import { WelcomeBanner } from "@/components/WelcomeBanner";
 import { listMarketsSafe } from "@/lib/exchange";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function Home() {
         </div>
       }
     >
+      <WelcomeBanner />
       {error && <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">Live prices are unavailable right now. Please try again in a moment.</p>}
       <SportChips sports={sports} />
 
