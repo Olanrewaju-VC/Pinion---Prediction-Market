@@ -24,7 +24,24 @@ export default async function EventPage({
 }) {
   const { symbol } = await params;
   const { pick, side } = await searchParams;
-  const em = await market().getEventMarket(decodeURIComponent(symbol));
+  const eventSymbol = decodeURIComponent(symbol);
+  let em: Awaited<ReturnType<ReturnType<typeof market>["getEventMarket"]>>;
+  try {
+    em = await market().getEventMarket(eventSymbol);
+  } catch {
+    // The exchange could not be reached. Keep the page up, keep what does not need it, and retry on its own.
+    return (
+      <Shell>
+        <Link href="/markets" className="min-h-[36px] inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary">
+          <Icon name="arrow_back" size={18} /> Markets
+        </Link>
+        <LiveRefresh everyMs={5000} />
+        <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">Live prices are unavailable right now. Retrying…</p>
+        <EventPositions eventSymbol={eventSymbol} />
+        <Comments eventSymbol={eventSymbol} />
+      </Shell>
+    );
+  }
   if (!em) notFound();
 
   const st = status(em.event);
