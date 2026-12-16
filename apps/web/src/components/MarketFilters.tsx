@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SORT_LABEL, TYPE_LABEL, WHEN_LABEL } from "@/lib/filters";
 import { Icon } from "./Icon";
+import { startNavProgress } from "./NavProgress";
 
 const MAX_OPTIONS = [
   { v: "", label: "Any price" },
@@ -24,6 +25,7 @@ export function MarketFilters({ leagues }: { leagues: string[] }) {
     if (value) next.set(key, value);
     else next.delete(key);
     if (key === "sport") next.delete("league"); // leagues belong to a sport
+    startNavProgress();
     router.replace(`${path}?${next}`, { scroll: false });
   };
   const get = (k: string) => params.get(k) ?? "";

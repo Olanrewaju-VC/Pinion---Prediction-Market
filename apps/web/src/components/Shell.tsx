@@ -8,6 +8,7 @@ import { CategoryTabs } from "./CategoryTabs";
 import { HeaderTabs } from "./HeaderTabs";
 import { Icon } from "./Icon";
 import { BottomTabs } from "./Nav";
+import { NavProgress } from "./NavProgress";
 import { OfflineBanner } from "./OfflineBanner";
 import { SideBar } from "./SideBar";
 import { ThemeToggle } from "./ThemeToggle";
@@ -43,6 +44,7 @@ export function Shell({ children, rail, wide = false }: { children: ReactNode; r
           <div className="pt-gutter-sm">
             <Suspense fallback={<HeaderTabs />}><CategoryTabs /></Suspense>
           </div>
+          <Suspense fallback={null}><NavProgress /></Suspense>
         </header>
         <OfflineBanner />
         <TradingBanner />

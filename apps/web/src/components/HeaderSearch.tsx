@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Icon } from "./Icon";
+import { startNavProgress } from "./NavProgress";
 
 /** Search box in the header. Enter opens Markets filtered by the words typed; "/" focuses it from anywhere. */
 export function HeaderSearch() {
@@ -28,6 +29,7 @@ export function HeaderSearch() {
       onSubmit={(e) => {
         e.preventDefault();
         const q = ref.current?.value.trim() ?? "";
+        startNavProgress();
         router.push(q ? `/markets?q=${encodeURIComponent(q)}` : "/markets");
       }}
     >
