@@ -9,6 +9,8 @@
  */
 
 import type * as ledger from "../ledger.js";
+import type * as orders from "../orders.js";
+import type * as testMode from "../testMode.js";
 import type * as users from "../users.js";
 
 import type {
@@ -19,6 +21,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   ledger: typeof ledger;
+  orders: typeof orders;
+  testMode: typeof testMode;
   users: typeof users;
 }>;
 

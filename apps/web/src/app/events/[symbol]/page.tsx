@@ -30,6 +30,8 @@ export default async function EventPage({
 
   const ticket = (
     <OrderTicket
+      eventSymbol={em.event.symbol}
+      eventName={em.event.name}
       groups={tickets}
       ngnPerUsd={FX.ngnPerUsd.toString()}
       feeUsd={FEE_USD}

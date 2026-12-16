@@ -24,16 +24,12 @@ export function KycView() {
   return (
     <div className="flex flex-col gap-gutter-lg">
       <section className={box}>
+        <p className="font-label text-label-md rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-md py-gutter-sm">Test mode: verification is skipped. You can browse, fund a test wallet and place simulated orders without it.</p>
         <div className="flex items-center gap-gutter-sm">
           <Icon name="pending" className="text-light-primary dark:text-dark-primary" />
           <h2 className="font-headline text-headline-sm">{STATUS[me.kycStatus]}</h2>
         </div>
         <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Complete your BVN or NIN and a liveness selfie to unlock Tier 2 limits.</p>
-        {!me.riskAcceptedAt && (
-          <Link href="/onboarding" className="font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-1">
-            First confirm your age and the risks <Icon name="arrow_forward" size={16} />
-          </Link>
-        )}
       </section>
 
       <section className={box} aria-label="Verification tiers">

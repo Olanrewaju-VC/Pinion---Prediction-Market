@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { useState } from "react";
 import { formatNgn } from "@pinion/money";
@@ -26,6 +26,9 @@ export function WalletView() {
   const entries = useQuery(api.ledger.myEntries);
   const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
   const [amount, setAmount] = useState("5000");
+  const testMode = useQuery(api.testMode.status);
+  const topUp = useMutation(api.testMode.topUp);
+  const [topping, setTopping] = useState(false);
 
   if (me === undefined || wallet === undefined) return <p>Loading…</p>;
   if (!me || !wallet) return <p className="font-body text-body-md">Setting up your wallet…</p>;
@@ -53,6 +56,20 @@ export function WalletView() {
           </Link>
         )}
       </section>
+
+      {testMode?.enabled && (
+        <section className={box} aria-label="Test funds">
+          <h2 className="font-headline text-headline-sm">Test funds</h2>
+          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Test mode is on. Add play money to try orders. It is not real money and cannot be withdrawn.</p>
+          <div className="flex gap-gutter-sm flex-wrap">
+            {[10000, 50000, 200000].map((a) => (
+              <button key={a} disabled={topping} onClick={async () => { setTopping(true); try { await topUp({ amountNgn: a }); } finally { setTopping(false); } }} className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50 tabular-nums">
+                + ₦{a.toLocaleString("en-NG")}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className={box} aria-label="Deposit or withdraw">
         <div role="tablist" className="grid grid-cols-2 gap-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container p-1">

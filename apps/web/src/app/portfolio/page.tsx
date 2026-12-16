@@ -1,5 +1,14 @@
-import { Placeholder } from "@/components/Placeholder";
+import { PortfolioView } from "@/components/OrdersView";
+import { RequireSignIn } from "@/components/RequireSignIn";
+import { Shell } from "@/components/Shell";
 
 export default function Page() {
-  return <Placeholder title="Portfolio" icon="account_balance_wallet">Your open positions and profit and loss will appear here once sign-in and orders are connected.</Placeholder>;
+  return (
+    <Shell>
+      <h1 className="font-headline text-headline-md">Portfolio</h1>
+      <RequireSignIn what="your positions">
+        <PortfolioView />
+      </RequireSignIn>
+    </Shell>
+  );
 }

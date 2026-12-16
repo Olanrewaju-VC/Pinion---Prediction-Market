@@ -10,7 +10,7 @@ const convex = url ? new ConvexReactClient(url) : null;
 /** Clerk handles who you are; Convex receives Clerk's token so it can trust it. */
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <ClerkProvider signUpFallbackRedirectUrl="/onboarding">
+    <ClerkProvider signUpFallbackRedirectUrl="/">
       {convex ? (
         <ConvexProviderWithClerk client={convex} useAuth={useAuth}>
           {children}

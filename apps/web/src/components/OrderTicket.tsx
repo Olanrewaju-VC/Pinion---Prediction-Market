@@ -1,18 +1,26 @@
 "use client";
+import { useAction, useConvexAuth, useQuery } from "convex/react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { fxRate, formatContracts, formatNgn, formatPct, quoteBySpend } from "@pinion/money";
 import type { TicketGroup } from "@/lib/ticket";
+import { api } from "../../convex/_generated/api";
 import { Icon } from "./Icon";
 
-type Props = { groups: TicketGroup[]; ngnPerUsd: string; feeUsd: string; minOrderNgn: string; initialSymbol?: string; initialSide?: "yes" | "no" };
+type Props = { eventSymbol: string; eventName: string; groups: TicketGroup[]; ngnPerUsd: string; feeUsd: string; minOrderNgn: string; initialSymbol?: string; initialSide?: "yes" | "no" };
 
-export function OrderTicket({ groups, ngnPerUsd, feeUsd, minOrderNgn, initialSymbol, initialSide }: Props) {
+export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd, minOrderNgn, initialSymbol, initialSide }: Props) {
   const firstGroup = groups.find((g) => g.outcomes.some((o) => o.symbol === initialSymbol)) ?? groups[0];
   const [groupKey, setGroupKey] = useState(firstGroup?.key);
   const group = groups.find((g) => g.key === groupKey) ?? groups[0];
   const [symbol, setSymbol] = useState(initialSymbol ?? group?.outcomes[0]?.symbol);
   const [side, setSide] = useState<"yes" | "no">(initialSide ?? "yes");
   const [stake, setStake] = useState("1000");
+  const { isAuthenticated } = useConvexAuth();
+  const testMode = useQuery(api.testMode.status);
+  const place = useAction(api.orders.place);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const outcome = group?.outcomes.find((o) => o.symbol === symbol) ?? group?.outcomes[0];
   const noOffered = !!outcome && outcome.noSymbol !== null;
@@ -27,6 +35,21 @@ export function OrderTicket({ groups, ngnPerUsd, feeUsd, minOrderNgn, initialSym
   if (!group || !outcome) return null;
   const ngn = (usd: string | null | undefined) => (usd ? formatNgn(Number(usd) * Number(ngnPerUsd)) : "—");
   const buying = effectiveSide === "yes" ? outcome.label : (outcome.noLabel ?? "");
+  const instrument = effectiveSide === "yes" ? outcome.symbol : outcome.noSymbol;
+
+  async function submit() {
+    if (!instrument || !quote?.ok) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const r = await place({ clientOid: crypto.randomUUID(), eventSymbol, eventName, instrument, label: buying, side: effectiveSide, spendNgn: Number(stake) });
+      setResult(r.ok ? { ok: true, text: `Order filled: ${formatContracts(r.contracts)} contracts for ${formatNgn(r.totalNgn)}.` } : { ok: false, text: r.error });
+    } catch (e) {
+      setResult({ ok: false, text: e instanceof Error ? e.message : "Something went wrong" });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <section aria-label="Quick order" className="flex flex-col gap-gutter-lg">
@@ -133,11 +156,22 @@ export function OrderTicket({ groups, ngnPerUsd, feeUsd, minOrderNgn, initialSym
         <p key={w.code} className="font-body text-body-sm text-light-tertiary dark:text-dark-tertiary inline-flex gap-1"><Icon name="warning" size={16} />{w.message}</p>
       ))}
 
-      <button type="button" disabled className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">
-        Review order{buying ? ` · ${buying}` : ""}
+      <button
+        type="button"
+        disabled={busy || !isAuthenticated || !testMode?.enabled || !quote?.ok || !instrument}
+        onClick={submit}
+        className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
+      >
+        {busy ? "Placing order…" : `Place order${buying ? ` · ${buying}` : ""}`}
       </button>
+      {!isAuthenticated && <p className="font-body text-body-sm">Sign in to place an order.</p>}
+      {result && (
+        <p role={result.ok ? "status" : "alert"} className={`font-body text-body-md ${result.ok ? "text-light-success dark:text-dark-success" : "text-light-error dark:text-dark-error"}`}>
+          {result.text} {result.ok && <Link href="/portfolio" className="underline">View portfolio</Link>}
+        </p>
+      )}
       <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        Preview only. Sign-in, deposits and live orders are not connected yet. Prices are live; Naira amounts use an illustrative rate of ₦{ngnPerUsd} per $1.
+        {testMode?.enabled ? "TEST MODE: orders use live prices but are simulated with play money. Nothing reaches the exchange." : "Live trading is not switched on yet."} Naira amounts use an illustrative rate of ₦{ngnPerUsd} per $1.
       </p>
     </section>
   );

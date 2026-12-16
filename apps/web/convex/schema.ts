@@ -27,6 +27,29 @@ export default defineSchema({
     heldKobo: v.number(),
   }).index("by_user", ["userId"]),
 
+  /** Simulated fills while TEST_MODE is on. Real fills will come from the exchange gateway. */
+  orders: defineTable({
+    userId: v.id("users"),
+    clientOid: v.string(),
+    eventSymbol: v.string(),
+    eventName: v.string(),
+    /** The instrument actually bought. For NO on a two-way market this is the OTHER outcome. */
+    instrument: v.string(),
+    label: v.string(),
+    side: v.union(v.literal("yes"), v.literal("no")),
+    /** Decimal strings, so no rounding is hidden */
+    contracts: v.string(),
+    priceUsd: v.string(),
+    ngnPerUsd: v.string(),
+    stakeKobo: v.number(),
+    feeKobo: v.number(),
+    maxPayoutKobo: v.number(),
+    status: v.literal("filled"),
+    createdAt: v.number(),
+  })
+    .index("by_clientOid", ["clientOid"])
+    .index("by_user", ["userId", "createdAt"]),
+
   ledgerEntries: defineTable({
     userId: v.id("users"),
     kind: v.union(
