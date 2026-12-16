@@ -86,3 +86,31 @@ export const settlementLookup = internalAction({
     return out;
   },
 });
+
+/** Finds instruments that have candles or trades, so we know the real shape. */
+export const chartShapes = internalAction({
+  args: {},
+  handler: async () => {
+    const out: Record<string, unknown> = {};
+    const events = (await j("get-events", { limit: "100" })).result.data as Array<{ symbol: string }>;
+    let withCandles = 0, withTrades = 0, checked = 0;
+    for (const e of events.slice(0, 60)) {
+      const ins = (await j("get-instruments", { event_symbols: e.symbol, limit: "4" })).result.data as Array<{ symbol: string }>;
+      for (const i of ins.slice(0, 2)) {
+        checked++;
+        for (const tf of ["1m", "1h", "1D"]) {
+          const c = await j("get-candlestick", { instrument_name: i.symbol, timeframe: tf, count: "5" });
+          if (c.result?.data?.length) { withCandles++; out.candle ??= { instrument: i.symbol, tf, interval: c.result.interval, sample: c.result.data.slice(0, 2), code: c.code }; break; }
+          out.candleEmpty ??= { tf, code: c.code, msg: c.message, result: c.result };
+        }
+        const t = await j("get-trades", { instrument_name: i.symbol, count: "3" });
+        if (t.result?.data?.length) { withTrades++; out.trade ??= t.result.data[0]; }
+      }
+      if (out.candle && out.trade) break;
+    }
+    out.counts = { checked, withCandles, withTrades };
+    const bad = await j("get-candlestick", { instrument_name: "NX.F.OPT.TENNIS-0050-260916-M.O.1.1.20261231", timeframe: "1h", count: "5" });
+    out.settledCandle = { code: bad.code, msg: bad.message, rows: bad.result?.data?.length };
+    return out;
+  },
+});

@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { primaryGroup } from "@pinion/exchange";
+import { Comments } from "@/components/Comments";
 import { Icon } from "@/components/Icon";
+import { LiveRefresh } from "@/components/LiveRefresh";
+import { PriceChart } from "@/components/PriceChart";
+import { EventPositions } from "@/components/Positions";
 import { OrderTicket } from "@/components/OrderTicket";
 import { Shell } from "@/components/Shell";
 import { FEE_USD, FX, MIN_ORDER_NGN } from "@/lib/config";
@@ -55,7 +59,15 @@ export default async function EventPage({
         {em.event.venue && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{em.event.venue}</p>}
       </header>
 
+      <LiveRefresh />
+
+      {main && main.outcomes.some((o) => o.buyPriceUsd) && (
+        <PriceChart outcomes={main.outcomes.filter((o) => o.buyPriceUsd).map((o) => ({ instrument: o.instrument.symbol, label: o.shortLabel, nowPrice: Number(o.buyPriceUsd) }))} />
+      )}
+
       {tickets.length > 0 && <div className="lg:hidden">{ticket}</div>}
+
+      <EventPositions eventSymbol={em.event.symbol} />
 
       {em.groups.length === 0 ? (
         <p className="font-body text-body-md">No markets are open for this event.</p>
@@ -75,7 +87,7 @@ export default async function EventPage({
                 <div className="min-w-0">
                   <p className="font-title text-title-md truncate">{o.label}</p>
                   <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    {pct(o.probability)} chance · {ngnFromUsd(o.buyPriceUsd)} per contract
+                    {pct(o.probability)} chance{o.buyPriceUsd && Number(o.buyPriceUsd) > 0 ? ` · ${(1 / Number(o.buyPriceUsd)).toFixed(2)}x` : ""}
                   </p>
                 </div>
                 {o.instrument.tradable && o.buyPriceUsd ? (
@@ -83,7 +95,7 @@ export default async function EventPage({
                     href={`/events/${em.event.symbol}?pick=${encodeURIComponent(o.instrument.symbol)}&side=yes`}
                     className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-1 shrink-0"
                   >
-                    <Icon name="check" size={16} /> YES {ngnFromUsd(o.buyPriceUsd)}
+                    <Icon name="check" size={16} /> Buy YES
                   </Link>
                 ) : (
                   <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No price</span>
@@ -111,7 +123,7 @@ export default async function EventPage({
         </section>
       )}
 
-      <div className="lg:hidden rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg">{ticket}</div>
+      <Comments eventSymbol={em.event.symbol} />
     </Shell>
   );
 }

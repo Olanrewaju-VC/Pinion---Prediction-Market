@@ -54,9 +54,28 @@ export default defineSchema({
     /** Test mode: when the simulated result arrives */
     settleAt: v.optional(v.number()),
     soldKobo: v.optional(v.number()),
+    /** What a settled position actually paid out, in kobo */
+    payoutKobo: v.optional(v.number()),
+    resultSource: v.optional(v.union(v.literal("official"), v.literal("simulated"))),
     createdAt: v.number(),
   })
     .index("by_clientOid", ["clientOid"])
+    .index("by_user", ["userId", "createdAt"]),
+
+  /** Instruments someone is looking at or holds. A background job samples their prices for the chart. */
+  watched: defineTable({ instrument: v.string(), lastSeen: v.number() }).index("by_instrument", ["instrument"]),
+
+  priceSnapshots: defineTable({ instrument: v.string(), t: v.number(), ask: v.optional(v.number()), bid: v.optional(v.number()) }).index("by_instrument", ["instrument", "t"]),
+
+  comments: defineTable({
+    eventSymbol: v.string(),
+    userId: v.id("users"),
+    authorName: v.string(),
+    body: v.string(),
+    parentId: v.optional(v.id("comments")),
+    createdAt: v.number(),
+  })
+    .index("by_event", ["eventSymbol", "createdAt"])
     .index("by_user", ["userId", "createdAt"]),
 
   ledgerEntries: defineTable({

@@ -2,7 +2,7 @@ import { fxRate, quoteBySpend } from "@pinion/money";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
-import { action, internalMutation, internalQuery, type MutationCtx, query } from "./_generated/server";
+import { action, internalAction, internalMutation, internalQuery, query } from "./_generated/server";
 import { assertMayTrade } from "./limits";
 import { isPaused, isTestMode } from "./testMode";
 
@@ -133,35 +133,64 @@ export const mine = query({
 });
 
 
-async function settle(ctx: MutationCtx, order: Doc<"orders">, win: boolean) {
-  if (order.status !== "filled") return;
-  if (win) {
-    await ctx.runMutation(internal.ledger.post, {
-      userId: order.userId,
-      kind: "settlement",
-      amountKobo: order.maxPayoutKobo,
-      ref: `${order.clientOid}:settle`,
-      note: `Won: ${order.label}`,
-    });
+/** Applies a result: pays out what the position earned and marks it won or lost. Safe to call twice. */
+export const settleOne = internalMutation({
+  args: { orderId: v.id("orders"), payoutKobo: v.number(), source: v.union(v.literal("official"), v.literal("simulated")) },
+  handler: async (ctx, { orderId, payoutKobo, source }) => {
+    const order = await ctx.db.get(orderId);
+    if (!order || order.status !== "filled") return;
+    if (payoutKobo > 0) {
+      await ctx.runMutation(internal.ledger.post, {
+        userId: order.userId,
+        kind: "settlement",
+        amountKobo: payoutKobo,
+        ref: `${order.clientOid}:settle`,
+        note: `Won: ${order.label}`,
+      });
+    }
+    await ctx.db.patch(orderId, { status: payoutKobo > 0 ? "won" : "lost", payoutKobo, resultSource: source, settledAt: Date.now() });
+  },
+});
+
+export const listOpen = internalQuery({
+  args: {},
+  handler: async (ctx) => await ctx.db.query("orders").filter((q) => q.eq(q.field("status"), "filled")).take(200),
+});
+
+/** The exchange's official settlement value for one instrument: 1 = it happened, 0 = it did not. Null until it ends. */
+async function officialValue(instrument: string): Promise<number | null> {
+  try {
+    const res = await fetch(`https://api.crypto.com/fcm/v1/public/get-expired-settlement-price?instrument_name=${encodeURIComponent(instrument)}`);
+    const json = (await res.json()) as { code?: number; result?: { data: Array<{ i: string; v: string }> } };
+    const row = json.result?.data?.find((d) => d.i === instrument);
+    const value = row ? Number(row.v) : NaN;
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
   }
-  await ctx.db.patch(order._id, { status: win ? "won" : "lost", settledAt: Date.now() });
 }
 
 /**
- * TEST MODE: every open position gets a simulated result once its timer is up. The chance of winning is the
- * price paid, which is what the market says the chance is. Real settlement will use the exchange's official result.
+ * Settlement job. For each open position: use the exchange's official result if the event has ended.
+ * If not, and TEST_MODE is on, simulate a result once the position's timer is up (chance of winning = the price paid).
  */
-export const settleDue = internalMutation({
+export const settleDue = internalAction({
   args: {},
   handler: async (ctx) => {
-    if (!isTestMode()) return 0;
+    const open: Doc<"orders">[] = await ctx.runQuery(internal.orders.listOpen, {});
     const now = Date.now();
-    const open = await ctx.db.query("orders").filter((q) => q.eq(q.field("status"), "filled")).take(200);
     let n = 0;
     for (const o of open) {
-      if ((o.settleAt ?? o.createdAt) > now) continue;
-      await settle(ctx, o, Math.random() < Number(o.priceUsd));
-      n++;
+      const official = await officialValue(o.instrument);
+      if (official !== null) {
+        const rate = Number(o.ngnPerUsd);
+        await ctx.runMutation(internal.orders.settleOne, { orderId: o._id, payoutKobo: Math.floor(Number(o.contracts) * official * rate * 100), source: "official" });
+        n++;
+      } else if (isTestMode() && (o.settleAt ?? o.createdAt) <= now) {
+        const win = Math.random() < Number(o.priceUsd);
+        await ctx.runMutation(internal.orders.settleOne, { orderId: o._id, payoutKobo: win ? o.maxPayoutKobo : 0, source: "simulated" });
+        n++;
+      }
     }
     return n;
   },

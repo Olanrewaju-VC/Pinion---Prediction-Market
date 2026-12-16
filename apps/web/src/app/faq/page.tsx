@@ -12,13 +12,14 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
       { q: "What is a prediction market?", a: "You trade on whether a real event will happen, such as a team winning a match. Each outcome has a price, and the price is the market's view of its chance." },
       { q: "What is a contract?", a: `A contract pays ${payoutNgn()} if you are right and ₦0 if you are wrong. You can buy part of a contract, so an order can start from ₦100.` },
       { q: "How do prices work?", a: "A contract priced at ₦780 means about a 52% chance, because it pays " + payoutNgn() + " if it happens. When more people expect an outcome, its price goes up." },
+      { q: "What do the odds mean?", a: "Next to each outcome you see its chance in percent and a multiple. 60% and 1.67x means each ₦1 you put in pays back ₦1.67 if you are right." },
       { q: "What do YES and NO mean?", a: "YES backs an outcome. NO backs the other side. On a three-outcome market (home, draw, away) only YES is offered, so you buy the outcome you expect." },
     ],
   },
   {
     title: "Placing an order",
     items: [
-      { q: "How much does an order cost?", a: "The ticket shows the price, the fee and the total before you confirm. The fee is a fixed amount per contract." },
+      { q: "How much does an order cost?", a: "The amount you enter is what you pay. The ticket shows what you stand to win and lose. A small fee per contract is included in the amount, and Details lists it." },
       { q: "What is the most I can lose?", a: "What you paid, fee included. You cannot lose more than that." },
       { q: "What is the minimum order?", a: "₦100." },
       { q: "Why does my order show fewer contracts than I expected?", a: "Contracts are rounded down to the nearest 0.01, and your total is the price plus the fee." },
@@ -29,7 +30,7 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
     title: "Results and payouts",
     items: [
       { q: "When do I get paid?", a: "When the official result is confirmed, winning contracts pay out to your wallet. Losing contracts pay nothing. In test mode and practice, results arrive within a minute so you can see the full cycle." },
-      { q: "Can I sell before the event ends?", a: "Yes. Tap Sell now on a position in Portfolio to sell at the live buying price. It can be more or less than you paid." },
+      { q: "Can I sell before the event ends?", a: "Yes. Tap Sell on a position, on the event page or in Portfolio, to sell at the live buying price shown as Worth now. It can be more or less than you paid." },
       { q: "What does LIVE mean on a card?", a: "The scheduled start time has passed. Prices keep moving until the result." },
     ],
   },

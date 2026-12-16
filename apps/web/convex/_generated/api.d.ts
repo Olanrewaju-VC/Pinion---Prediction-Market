@@ -8,10 +8,12 @@
  * @module
  */
 
+import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
 import type * as ledger from "../ledger.js";
 import type * as limits from "../limits.js";
 import type * as orders from "../orders.js";
+import type * as prices from "../prices.js";
 import type * as probe from "../probe.js";
 import type * as testMode from "../testMode.js";
 import type * as users from "../users.js";
@@ -23,10 +25,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  comments: typeof comments;
   crons: typeof crons;
   ledger: typeof ledger;
   limits: typeof limits;
   orders: typeof orders;
+  prices: typeof prices;
   probe: typeof probe;
   testMode: typeof testMode;
   users: typeof users;

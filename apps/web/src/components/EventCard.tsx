@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
 import { primaryGroup, type EventMarket } from "@pinion/exchange";
-import { leagueLabel, ngnFromUsd, pct, status, volume } from "@/lib/view";
+import { leagueLabel, pct, status, volume } from "@/lib/view";
 
 // Segment colours follow the design system: cyan for the first side, amber for the second, a quiet slate for a draw.
 const SEGMENT = ["bg-light-primary dark:bg-dark-primary text-light-primary dark:text-dark-primary", "bg-light-tertiary dark:bg-dark-tertiary text-light-tertiary dark:text-dark-tertiary", "bg-light-outline dark:bg-dark-outline text-light-outline dark:text-dark-outline"];
@@ -56,7 +56,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
             <>
               <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{o.shortLabel}</span>
               <span className={`font-numeric text-numeric-md ${TEXT[colour(i)]}`}>{pct(o.probability)}</span>
-              <span className="font-label text-label-md">{ngnFromUsd(o.buyPriceUsd)}</span>
+              <span className="font-label text-label-md">{o.buyPriceUsd && Number(o.buyPriceUsd) > 0 ? `${(1 / Number(o.buyPriceUsd)).toFixed(2)}x` : "—"}</span>
             </>
           );
           const cls = "rounded-md bg-light-surface-container dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm flex flex-col gap-0.5 min-w-0";

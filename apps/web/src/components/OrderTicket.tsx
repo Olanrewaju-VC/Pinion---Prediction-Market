@@ -2,7 +2,7 @@
 import { useAction, useConvexAuth, useQuery } from "convex/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { fxRate, formatContracts, formatNgn, formatPct, quoteBySpend } from "@pinion/money";
+import { fxRate, formatContracts, formatNgn, quoteBySpend } from "@pinion/money";
 import type { TicketGroup } from "@/lib/ticket";
 import { api } from "../../convex/_generated/api";
 import { Icon } from "./Icon";
@@ -33,7 +33,9 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
   );
 
   if (!group || !outcome) return null;
-  const ngn = (usd: string | null | undefined) => (usd ? formatNgn(Number(usd) * Number(ngnPerUsd)) : "—");
+  // Odds the way people read them: chance in percent and what 1 pays back (for example 1.67x)
+  const chance = (usd: string | null | undefined) => (usd ? `${Math.round(Number(usd) * 100)}%` : "—");
+  const times = (usd: string | null | undefined) => (usd && Number(usd) > 0 ? `${(1 / Number(usd)).toFixed(2)}x` : "");
   const buying = effectiveSide === "yes" ? outcome.label : (outcome.noLabel ?? "");
   const instrument = effectiveSide === "yes" ? outcome.symbol : outcome.noSymbol;
 
@@ -92,7 +94,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
             }`}
           >
             <span>{o.label}</span>
-            <span className="tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">{ngn(o.yesPriceUsd)}</span>
+            <span className="tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">{chance(o.yesPriceUsd)} · {times(o.yesPriceUsd)}</span>
           </button>
         ))}
       </div>
@@ -107,7 +109,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
           }`}
         >
           <span className="inline-flex items-center gap-1"><Icon name="check" size={16} /> YES</span>
-          <span className="tabular-nums text-label-md">{ngn(outcome.yesPriceUsd)}</span>
+          <span className="tabular-nums text-label-md">{times(outcome.yesPriceUsd)}</span>
         </button>
         <button
           type="button"
@@ -119,12 +121,12 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
           }`}
         >
           <span className="inline-flex items-center gap-1"><Icon name="close" size={16} /> NO</span>
-          <span className="tabular-nums text-label-md">{noOffered ? ngn(outcome.noPriceUsd) : "Buy only"}</span>
+          <span className="tabular-nums text-label-md">{noOffered ? times(outcome.noPriceUsd) : "Buy only"}</span>
         </button>
       </div>
 
       <label className="flex flex-col gap-gutter-xs">
-        <span className="font-label text-label-md">Stake (₦{minOrderNgn} minimum)</span>
+        <span className="font-label text-label-md">Amount (min ₦{minOrderNgn})</span>
         <input
           inputMode="decimal"
           value={stake}
@@ -133,19 +135,32 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
         />
       </label>
 
+      <div className="flex gap-gutter-xs flex-wrap">
+        {[500, 1000, 5000, 10000].map((a) => (
+          <button key={a} type="button" onClick={() => setStake(String(a))} className="press min-h-[32px] px-gutter-md rounded-full border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-md tabular-nums">₦{a.toLocaleString("en-NG")}</button>
+        ))}
+      </div>
+
       {!price ? (
         <p role="status" className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No one is selling this outcome right now.</p>
       ) : quote && !quote.ok ? (
         <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">{quote.errors[0]?.message}</p>
       ) : quote ? (
-        <dl className="grid grid-cols-[1fr_auto] gap-y-gutter-sm font-body text-body-md tabular-nums">
-          <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">Contracts</dt><dd>{formatContracts(quote.contracts)}</dd>
-          <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">Fee ({formatPct(Number(quote.feePctOfStake) / 100)} of stake)</dt><dd>{formatNgn(quote.feeNgn)}</dd>
-          <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">Max loss</dt><dd className="text-light-error dark:text-dark-error">{formatNgn(quote.maxLossNgn)}</dd>
-          <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">Max payout</dt><dd>{formatNgn(quote.maxPayoutNgn)}</dd>
-          <dt className="font-label text-label-lg">Profit if right</dt><dd className="font-label text-label-lg text-light-success dark:text-dark-success">{formatNgn(quote.profitIfRightNgn, { sign: true })}</dd>
-          {Number(quote.unspentNgn) > 0 && (<><dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">Left unspent</dt><dd>{formatNgn(quote.unspentNgn)}</dd></>)}
-        </dl>
+        <div className="flex flex-col gap-gutter-sm">
+          <dl className="grid grid-cols-[1fr_auto] gap-y-gutter-xs font-body text-body-md tabular-nums">
+            <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">You pay</dt><dd className="font-label text-label-lg">{formatNgn(quote.totalNgn)}</dd>
+            <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">To win</dt><dd className="font-label text-label-lg text-light-success dark:text-dark-success">{formatNgn(quote.profitIfRightNgn, { sign: true })}</dd>
+            <dt className="text-light-on-surface-variant dark:text-dark-on-surface-variant">To lose</dt><dd className="font-label text-label-lg text-light-error dark:text-dark-error">{formatNgn(quote.maxLossNgn, { sign: false })}</dd>
+          </dl>
+          <details className="group">
+            <summary className="cursor-pointer list-none font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant [&::-webkit-details-marker]:hidden">Details</summary>
+            <dl className="mt-gutter-xs grid grid-cols-[1fr_auto] gap-y-gutter-xs font-body text-body-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <dt>Contracts</dt><dd>{formatContracts(quote.contracts)}</dd>
+              <dt>Fee included</dt><dd>{formatNgn(quote.feeNgn)}</dd>
+              <dt>Pays out if right</dt><dd>{formatNgn(quote.maxPayoutNgn)}</dd>
+            </dl>
+          </details>
+        </div>
       ) : null}
       {quote?.warnings.map((w) => (
         <p key={w.code} className="font-body text-body-sm text-light-tertiary dark:text-dark-tertiary inline-flex gap-1"><Icon name="warning" size={16} />{w.message}</p>
