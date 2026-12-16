@@ -10,6 +10,7 @@
 
 import type * as comments from "../comments.js";
 import type * as crons from "../crons.js";
+import type * as gateway from "../gateway.js";
 import type * as ledger from "../ledger.js";
 import type * as limits from "../limits.js";
 import type * as orders from "../orders.js";
@@ -28,6 +29,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   comments: typeof comments;
   crons: typeof crons;
+  gateway: typeof gateway;
   ledger: typeof ledger;
   limits: typeof limits;
   orders: typeof orders;
