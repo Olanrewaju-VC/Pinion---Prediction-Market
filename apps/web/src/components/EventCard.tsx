@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
 import { primaryGroup, type EventMarket } from "@pinion/exchange";
-import { leagueLabel, ngnFromUsd, payoutNgn, pct, status, volume } from "@/lib/view";
+import { leagueLabel, ngnFromUsd, pct, status, volume } from "@/lib/view";
 
 // Segment colours follow the design system: cyan for the first side, amber for the second, a quiet slate for a draw.
 const SEGMENT = ["bg-light-primary dark:bg-dark-primary text-light-primary dark:text-dark-primary", "bg-light-tertiary dark:bg-dark-tertiary text-light-tertiary dark:text-dark-tertiary", "bg-light-outline dark:bg-dark-outline text-light-outline dark:text-dark-outline"];
@@ -70,10 +70,12 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
         })}
       </div>
 
-      <div className="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-        <span>{g.kind === "multi" ? "Buy only. " : ""}Each pays {payoutNgn()}</span>
-        {Number(g.volumeUsd) > 0 && <span>Traded {volume(g.volumeUsd)}</span>}
-      </div>
+      {(g.kind === "multi" || Number(g.volumeUsd) > 0) && (
+        <div className="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          <span>{g.kind === "multi" ? "Buy only" : ""}</span>
+          {Number(g.volumeUsd) > 0 && <span>Traded {volume(g.volumeUsd)}</span>}
+        </div>
+      )}
     </article>
   );
 }
