@@ -28,8 +28,8 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
   {
     title: "Results and payouts",
     items: [
-      { q: "When do I get paid?", a: "When the official result is confirmed, winning contracts pay out to your wallet. Losing contracts pay nothing." },
-      { q: "Can I sell before the event ends?", a: "Not yet. For now you hold until the result." },
+      { q: "When do I get paid?", a: "When the official result is confirmed, winning contracts pay out to your wallet. Losing contracts pay nothing. In test mode and practice, results arrive within a minute so you can see the full cycle." },
+      { q: "Can I sell before the event ends?", a: "Yes. Tap Sell now on a position in Portfolio to sell at the live buying price. It can be more or less than you paid." },
       { q: "What does LIVE mean on a card?", a: "The scheduled start time has passed. Prices keep moving until the result." },
     ],
   },
@@ -38,7 +38,8 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
     items: [
       { q: "Which currency do I use?", a: `Naira. Prices come from a dollar market and convert at ₦${rate} per $1 for now.` },
       { q: "How do I deposit or withdraw?", a: "Bank deposits and withdrawals are coming soon." },
-      { q: "What is test mode?", a: "Test mode uses real prices with play money. Nothing is sent to the exchange and the money cannot be withdrawn." },
+      { q: "What is test mode?", a: "Test mode uses real prices with play money. Results are simulated: each position's chance of winning is the price you paid. Nothing is sent to the exchange and the money cannot be withdrawn." },
+      { q: "Can I set limits?", a: "Yes. Under Account, Limits and breaks, set a daily deposit limit and a weekly loss limit, take a break of 24 hours to 30 days, or lock trading for 6 months or permanently." },
     ],
   },
 ];
