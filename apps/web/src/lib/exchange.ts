@@ -14,3 +14,13 @@ export function market(): PublicMarketData {
       : createMarketData(createPublicClient({ baseUrl: BASE_URLS[MODE], revalidate: 5 }));
   return cached;
 }
+
+/** Never let an exchange outage take the whole site (or a build) down. */
+export async function listMarketsSafe(opts?: Parameters<PublicMarketData["listMarkets"]>[0]) {
+  try {
+    return { markets: await market().listMarkets(opts), error: false };
+  } catch (e) {
+    console.error("listMarkets failed", e);
+    return { markets: [], error: true };
+  }
+}

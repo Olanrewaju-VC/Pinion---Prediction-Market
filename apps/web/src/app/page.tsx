@@ -3,12 +3,12 @@ import { isInPlay } from "@pinion/exchange";
 import { EventCard } from "@/components/EventCard";
 import { Shell } from "@/components/Shell";
 import { SportChips } from "@/components/SportChips";
-import { market } from "@/lib/exchange";
+import { listMarketsSafe } from "@/lib/exchange";
 
-export const revalidate = 5;
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const all = await market().listMarkets({ limit: 100 });
+  const { markets: all, error } = await listMarketsSafe({ limit: 100 });
   const now = Date.now();
   const live = all.filter((m) => isInPlay(m.event, now));
   const upcoming = all.filter((m) => !isInPlay(m.event, now));
@@ -31,6 +31,7 @@ export default async function Home() {
         </div>
       }
     >
+      {error && <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">Live prices are unavailable right now. Please try again in a moment.</p>}
       <SportChips sports={sports} />
 
       {live.length > 0 && (

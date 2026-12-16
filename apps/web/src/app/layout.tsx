@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ClerkProvider } from "@clerk/nextjs";
+import { Providers } from "@/components/ConvexClientProvider";
 import "./globals.css";
 
 export const metadata: Metadata = { title: "Pinion", description: "Trade on real-world events in Naira." };
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
       </head>
-      <body className="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased"><ClerkProvider>{children}</ClerkProvider></body>
+      <body className="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased"><Providers>{children}</Providers></body>
     </html>
   );
 }

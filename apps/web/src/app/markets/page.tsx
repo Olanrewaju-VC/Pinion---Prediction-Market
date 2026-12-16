@@ -1,13 +1,13 @@
 import { EventCard } from "@/components/EventCard";
 import { Shell } from "@/components/Shell";
 import { SportChips } from "@/components/SportChips";
-import { market } from "@/lib/exchange";
+import { listMarketsSafe } from "@/lib/exchange";
 
-export const revalidate = 5;
+export const dynamic = "force-dynamic";
 
 export default async function Markets({ searchParams }: { searchParams: Promise<{ sport?: string; q?: string }> }) {
   const { sport, q } = await searchParams;
-  const all = await market().listMarkets({ limit: 100 });
+  const { markets: all, error } = await listMarketsSafe({ limit: 100 });
   const sports = [...new Set(all.map((m) => m.event.sport).filter((s): s is string => !!s))].sort();
   const needle = q?.trim().toLowerCase();
   const shown = all.filter(
@@ -28,6 +28,7 @@ export default async function Markets({ searchParams }: { searchParams: Promise<
         />
         <button className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Search</button>
       </form>
+      {error && <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">Live prices are unavailable right now. Please try again in a moment.</p>}
       <SportChips sports={sports} active={sport} />
       <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-live="polite">
         {shown.length} {shown.length === 1 ? "event" : "events"}

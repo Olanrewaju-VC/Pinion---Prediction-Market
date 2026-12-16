@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 import { BottomTabs, SideNav } from "./Nav";
+import { WalletBalance } from "./WalletBalance";
 import { AuthControls } from "./AuthControls";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -33,7 +34,7 @@ export function Shell({ children, rail }: { children: ReactNode; rail?: ReactNod
           <div className="flex items-center justify-between gap-gutter-md">
             <div className="flex flex-col">
               <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Available balance</span>
-              <span className="font-numeric text-numeric-lg-mobile lg:text-numeric-lg tabular-nums">₦0.00</span>
+              <WalletBalance />
             </div>
             <div className="flex items-center gap-gutter-sm">
               <AuthControls />
