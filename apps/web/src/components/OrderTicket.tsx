@@ -153,7 +153,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
 
       <button
         type="button"
-        disabled={busy || !isAuthenticated || !testMode?.enabled || !quote?.ok || !instrument}
+        disabled={busy || !isAuthenticated || !testMode?.enabled || testMode.paused || !quote?.ok || !instrument}
         onClick={submit}
         className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
       >

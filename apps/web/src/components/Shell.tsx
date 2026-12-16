@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 import { BottomTabs, SideNav } from "./Nav";
 import { OfflineBanner } from "./OfflineBanner";
+import { TradingBanner } from "./TradingBanner";
 import { WalletBalance } from "./WalletBalance";
 import { AuthControls } from "./AuthControls";
 import { ThemeToggle } from "./ThemeToggle";
@@ -47,6 +48,7 @@ export function Shell({ children, rail }: { children: ReactNode; rail?: ReactNod
           </div>
         </header>
         <OfflineBanner />
+        <TradingBanner />
         <main className="px-page-margin lg:px-gutter-xl py-gutter-lg flex flex-col gap-section max-w-4xl w-full mx-auto">{children}</main>
       </div>
 

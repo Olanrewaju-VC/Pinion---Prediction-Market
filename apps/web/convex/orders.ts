@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { action, internalMutation, internalQuery, type MutationCtx, query } from "./_generated/server";
 import { assertMayTrade } from "./limits";
-import { isTestMode } from "./testMode";
+import { isPaused, isTestMode } from "./testMode";
 
 const settleSeconds = () => Number(process.env.TEST_SETTLE_SECONDS ?? "60");
 const toKobo = (ngn: string) => Math.round(Number(ngn) * 100);
@@ -25,6 +25,7 @@ export const place = action({
   },
   handler: async (ctx, args): Promise<{ ok: true; orderId: string; contracts: string; totalNgn: string } | { ok: false; error: string }> => {
     if (!isTestMode()) return { ok: false, error: "Order placing is switched off" };
+    if (isPaused()) return { ok: false, error: "Trading is paused. Open positions are safe." };
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) return { ok: false, error: "Sign in first" };
     if (args.clientOid.length === 0 || args.clientOid.length > 36) return { ok: false, error: "Bad order reference" };
@@ -64,7 +65,7 @@ export const place = action({
       });
       return { ok: true, orderId, contracts: q.contracts, totalNgn: q.totalNgn };
     } catch (e) {
-      return { ok: false, error: e instanceof Error ? e.message.split("\n")[0]!.replace(/^.*Error: /, "") : "Order failed" };
+      { const m = e instanceof Error ? e.message.split("\n")[0]!.replace(/^.*Error: /, "") : "Order failed"; return { ok: false, error: m.includes("SLOW_DOWN") ? "Too many orders in a short time. Wait 10 seconds and try again." : m }; }
     }
   },
 });
@@ -91,6 +92,10 @@ export const record = internalMutation({
     if (!user) throw new Error("Profile not created yet");
 
     await assertMayTrade(ctx, user, a.stakeKobo + a.feeKobo);
+
+    // Slow down: at most 5 orders in any 10 seconds
+    const recent = await ctx.db.query("orders").withIndex("by_user", (q) => q.eq("userId", user._id).gte("createdAt", Date.now() - 10_000)).collect();
+    if (recent.length >= 5) throw new Error("SLOW_DOWN");
 
     const dup = await ctx.db.query("orders").withIndex("by_clientOid", (q) => q.eq("clientOid", a.clientOid)).unique();
     if (dup) return dup._id;

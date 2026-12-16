@@ -6,9 +6,12 @@ import { mutation, query } from "./_generated/server";
 /** Test mode is a Convex environment variable, so it can be switched off without a code change. */
 export const isTestMode = () => process.env.TEST_MODE === "true";
 
+/** Operators pause all trading with the Convex variable TRADING_PAUSED=true (for example during maintenance). */
+export const isPaused = () => process.env.TRADING_PAUSED === "true";
+
 export const status = query({
   args: {},
-  handler: async () => ({ enabled: isTestMode() }),
+  handler: async () => ({ enabled: isTestMode(), paused: isPaused(), pausedNote: process.env.TRADING_PAUSED_NOTE ?? null }),
 });
 
 /** Adds play money. Only works while TEST_MODE=true. Never enable it on production. */

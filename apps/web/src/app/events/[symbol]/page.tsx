@@ -55,7 +55,11 @@ export default async function EventPage({
         {em.event.venue && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{em.event.venue}</p>}
       </header>
 
-      {em.groups.length === 0 && <p>No markets are open for this event.</p>}
+      {em.groups.length === 0 ? (
+        <p className="font-body text-body-md">No markets are open for this event.</p>
+      ) : tickets.length === 0 ? (
+        <p role="status" className="rounded-md bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container px-gutter-md py-gutter-sm font-label text-label-md inline-flex items-center gap-gutter-sm self-start"><Icon name="pause_circle" size={18} /> Trading is paused for this event. It resumes when the exchange reopens it.</p>
+      ) : null}
 
       {em.groups.map((g) => (
         <section key={g.key} aria-label={groupTitle(g)} className="flex flex-col gap-gutter-sm">

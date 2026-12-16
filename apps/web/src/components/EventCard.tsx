@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "./Icon";
 import { primaryGroup, type EventMarket } from "@pinion/exchange";
 import { leagueLabel, ngnFromUsd, payoutNgn, pct, status, volume } from "@/lib/view";
 
@@ -10,6 +11,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
   const g = primaryGroup(em);
   if (!g) return null;
   const st = status(em.event);
+  const suspended = g.outcomes.length > 0 && g.outcomes.every((o) => !o.instrument.tradable);
   const weights = g.outcomes.map((o) => Number(o.probability) || 0);
   const total = weights.reduce((a, b) => a + b, 0);
   // Order draw last in the colour map so it never steals the cyan or amber
@@ -21,7 +23,9 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
     >
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{leagueLabel(em.event)}</span>
-        {st.live ? (
+        {suspended ? (
+          <span role="status" className="px-gutter-sm py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container inline-flex items-center gap-1 font-label text-label-md"><Icon name="pause_circle" size={14} /> Suspended</span>
+        ) : st.live ? (
           <span role="status" className="px-gutter-sm py-0.5 rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container inline-flex items-center gap-1.5 font-label text-label-md">
             <span className="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error motion-safe:animate-pulse" aria-hidden="true" />
             Live
