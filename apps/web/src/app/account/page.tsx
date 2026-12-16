@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { Shell } from "@/components/Shell";
+import { SignOutRow } from "@/components/SignOutRow";
 
 const LINKS = [
+  { href: "/account/profile", icon: "person", label: "Profile and security" },
   { href: "/wallet", icon: "account_balance_wallet", label: "Wallet" },
   { href: "/account/limits", icon: "tune", label: "Limits and breaks" },
   { href: "/account/kyc", icon: "verified_user", label: "Verify your identity" },
@@ -14,6 +16,7 @@ export default function Account() {
   return (
     <Shell>
       <h1 className="font-headline text-headline-md">Account</h1>
+      <SignOutRow />
       <ul className="flex flex-col gap-gutter-sm">
         {LINKS.map((l) => (
           <li key={l.href}>
