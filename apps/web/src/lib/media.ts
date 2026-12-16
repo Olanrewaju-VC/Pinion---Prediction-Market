@@ -10,7 +10,7 @@ import "server-only";
 
 const UA = "PinionApp/0.1 (prototype; contact via repository)";
 
-export type Portrait = { url: string; page: string };
+export type Portrait = { url: string; page: string; /** badge = a logo or crest, shown whole instead of cropped */ kind?: "photo" | "badge" };
 export type Headline = { title: string; source: string; url: string; at: number; image?: string };
 
 const SPORT_HINT: Record<string, string> = {
@@ -22,8 +22,43 @@ const SPORT_HINT: Record<string, string> = {
 
 const clean = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** A photo of a person or team from Wikipedia. Rejects results whose page title does not contain the name. */
+const SDB = "https://www.thesportsdb.com/api/v1/json/123"; // TheSportsDB public test key; a paid key lifts its limits
+const TEAM_SPORTS = new Set(["Football", "Hockey", "Basketball", "Baseball"]);
+
+/** Team badges and player photos from TheSportsDB. Names must match closely. */
+async function sportsDbImage(name: string, sport?: string): Promise<Portrait | null> {
+  const get = async (path: string) => {
+    const res = await fetch(`${SDB}/${path}`, { headers: { "User-Agent": UA }, next: { revalidate: 86_400 }, signal: AbortSignal.timeout(3000) });
+    return res.ok ? ((await res.json()) as Record<string, Array<Record<string, string | null>> | null>) : {};
+  };
+  const same = (a?: string | null) => !!a && clean(a) === clean(name);
+  try {
+    const order = TEAM_SPORTS.has(sport ?? "") ? ["team", "player"] : ["player", "team"];
+    for (const kind of order) {
+      if (kind === "team") {
+        const teams = (await get(`searchteams.php?t=${encodeURIComponent(name)}`)).teams ?? [];
+        // Exact name first. Short names ("Stanford") may match one team of this sport by its start ("Stanford Cardinal"), but never when it is ambiguous.
+        const sameSport = teams.filter((x) => x.strSport && sport && clean(x.strSport).includes(clean(sport).split(" ")[0]!) && clean(x.strTeam ?? "").startsWith(clean(name) + " "));
+        const t = teams.find((x) => same(x.strTeam)) ?? (sameSport.length === 1 ? sameSport[0] : undefined);
+        if (t?.strBadge) return { url: t.strBadge, page: "https://www.thesportsdb.com", kind: "badge" };
+      } else {
+        const p = (await get(`searchplayers.php?p=${encodeURIComponent(name)}`)).player?.find((x) => same(x.strPlayer));
+        const img = p?.strCutout ?? p?.strThumb;
+        if (img) return { url: img, page: "https://www.thesportsdb.com", kind: "photo" };
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** A picture of a person or team. Tries Wikipedia, then TheSportsDB. Returns null when neither has one (the UI then shows initials). */
 export async function getPortrait(name: string, sport?: string): Promise<Portrait | null> {
+  return (await wikipediaImage(name, sport)) ?? (await sportsDbImage(name, sport));
+}
+
+async function wikipediaImage(name: string, sport?: string): Promise<Portrait | null> {
   try {
     const q = `${name} ${SPORT_HINT[sport ?? ""] ?? ""}`.trim();
     const url =

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef } from "react";
 import { SORT_LABEL, TYPE_LABEL, WHEN_LABEL } from "@/lib/filters";
 import { Icon } from "./Icon";
 
@@ -15,11 +14,10 @@ const MAX_OPTIONS = [
 const select =
   "min-h-[36px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface";
 
-export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: string[] }) {
+export function MarketFilters({ leagues }: { leagues: string[] }) {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
-  const searchRef = useRef<HTMLInputElement>(null);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString());
@@ -40,36 +38,11 @@ export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: 
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          set("q", searchRef.current?.value.trim() ?? "");
-        }}
-        className="relative"
-      >
-        <Icon name="search" className="absolute left-gutter-md top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant" />
-        <input
-          ref={searchRef}
-          key={get("q")}
-          defaultValue={get("q")}
-          name="q"
-          type="search"
-          placeholder="Search a team, player or event"
-          aria-label="Search markets"
-          onChange={(e) => {
-            if (e.target.value === "") set("q", "");
-          }}
-          className="w-full min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant pl-12 pr-gutter-md font-body text-body-md"
-        />
-      </form>
-
-      <div className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Sport">
-        <button className={chip(!get("sport"))} onClick={() => set("sport", "")} aria-pressed={!get("sport")}>All sports</button>
-        {sports.map((s) => (
-          <button key={s} className={chip(get("sport") === s)} onClick={() => set("sport", s)} aria-pressed={get("sport") === s}>{s}</button>
-        ))}
-      </div>
+      {get("q") && (
+        <button onClick={() => set("q", "")} className="press self-start min-h-[36px] px-gutter-md rounded-full bg-light-primary-container/25 dark:bg-dark-primary-container/50 font-label text-label-md inline-flex items-center gap-1" aria-label={`Clear search for ${get("q")}`}>
+          Results for “{get("q")}” <Icon name="close" size={16} />
+        </button>
+      )}
 
       {get("sport") && leagues.length > 1 && (
         <div className="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-1" role="group" aria-label="League">

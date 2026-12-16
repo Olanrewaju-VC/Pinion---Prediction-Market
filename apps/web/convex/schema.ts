@@ -67,6 +67,14 @@ export default defineSchema({
 
   priceSnapshots: defineTable({ instrument: v.string(), t: v.number(), ask: v.optional(v.number()), bid: v.optional(v.number()) }).index("by_instrument", ["instrument", "t"]),
 
+  watchlist: defineTable({
+    userId: v.id("users"),
+    eventSymbol: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_user", ["userId", "createdAt"])
+    .index("by_user_event", ["userId", "eventSymbol"]),
+
   comments: defineTable({
     eventSymbol: v.string(),
     userId: v.id("users"),

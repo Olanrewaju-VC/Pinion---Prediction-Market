@@ -15,7 +15,7 @@ export function Avatar({ name, portrait, size = 56, className = "" }: { name: st
   const art = ART[hash(name) % ART.length];
   return portrait ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={portrait.url} alt={name} width={size} height={size} loading="lazy" referrerPolicy="no-referrer" style={{ width: size, height: size }} className={`rounded-full object-cover object-top ring-2 ring-light-surface dark:ring-dark-surface shrink-0 ${className}`} />
+    <img src={portrait.url} alt={name} width={size} height={size} loading="lazy" referrerPolicy="no-referrer" style={{ width: size, height: size }} className={`rounded-full ${portrait.kind === "badge" ? "object-contain p-1 bg-light-surface-container" : "object-cover object-top"} ring-2 ring-light-surface dark:ring-dark-surface shrink-0 ${className}`} />
   ) : (
     <span aria-label={name} role="img" style={{ width: size, height: size, fontSize: size * 0.36 }} className={`rounded-full bg-gradient-to-br ${art} text-white font-headline inline-flex items-center justify-center ring-2 ring-light-surface dark:ring-dark-surface shrink-0 ${className}`}>
       {initials(name)}

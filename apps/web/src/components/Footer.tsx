@@ -10,8 +10,8 @@ const cols = [
 export function Footer() {
   return (
     <footer className="mt-gutter-xl border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 px-page-margin lg:px-gutter-xl pt-gutter-xl pb-gutter-lg">
-      <div className="max-w-[1500px] mx-auto grid gap-gutter-xl md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="flex flex-col gap-gutter-md">
+      <div className="max-w-[1500px] mx-auto grid gap-gutter-lg grid-cols-2 md:gap-gutter-xl md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="flex flex-col gap-gutter-md col-span-2 md:col-span-1">
           <Link href="/" className="inline-flex items-center gap-gutter-sm" aria-label="Pinion home">
             <Logo size={34} />
             <span className="font-headline text-headline-sm">Pinion</span>

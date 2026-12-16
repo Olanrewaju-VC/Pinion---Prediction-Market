@@ -4,6 +4,7 @@ import { primaryGroup } from "@pinion/exchange";
 import { Comments } from "@/components/Comments";
 import { EventNews, FaceOff } from "@/components/Rich";
 import { Suspense } from "react";
+import { WatchStar } from "@/components/WatchStar";
 import { RecentTrades } from "@/components/RecentTrades";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -82,7 +83,10 @@ export default async function EventPage({
         <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
           {leagueLabel(em.event)} · {st.live ? "LIVE" : st.label}
         </span>
-        <h1 className="font-headline text-headline-lg">{em.event.name}</h1>
+        <div className="flex items-start justify-between gap-gutter-md">
+          <h1 className="font-headline text-headline-lg">{em.event.name}</h1>
+          <WatchStar eventSymbol={em.event.symbol} className="relative !bg-light-surface-container dark:!bg-dark-surface-container !text-light-on-surface-variant dark:!text-dark-on-surface-variant shrink-0" />
+        </div>
         <Suspense fallback={null}><FaceOff em={em} size={84} /></Suspense>
         {em.event.venue && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{em.event.venue}</p>}
       </header>

@@ -17,6 +17,7 @@ import type * as prices from "../prices.js";
 import type * as probe from "../probe.js";
 import type * as testMode from "../testMode.js";
 import type * as users from "../users.js";
+import type * as watchlist from "../watchlist.js";
 
 import type {
   ApiFromModules,
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   probe: typeof probe;
   testMode: typeof testMode;
   users: typeof users;
+  watchlist: typeof watchlist;
 }>;
 
 /**

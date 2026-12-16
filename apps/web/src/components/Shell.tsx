@@ -4,6 +4,7 @@ import { AuthControls } from "./AuthControls";
 import { Suspense } from "react";
 import { Footer } from "./Footer";
 import { HeaderSearch } from "./HeaderSearch";
+import { CategoryTabs } from "./CategoryTabs";
 import { HeaderTabs } from "./HeaderTabs";
 import { Icon } from "./Icon";
 import { BottomTabs } from "./Nav";
@@ -40,7 +41,7 @@ export function Shell({ children, rail, wide = false }: { children: ReactNode; r
             <Suspense fallback={null}><HeaderSearch /></Suspense>
           </div>
           <div className="pt-gutter-sm">
-            <Suspense fallback={null}><HeaderTabs /></Suspense>
+            <Suspense fallback={<HeaderTabs />}><CategoryTabs /></Suspense>
           </div>
         </header>
         <OfflineBanner />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
+import { WatchStar } from "./WatchStar";
 import { primaryGroup, type EventMarket } from "@pinion/exchange";
 import { leagueLabel, pct, status, volume } from "@/lib/view";
 
@@ -35,7 +36,8 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
         )}
       </div>
 
-      <h3 className="font-title text-title-md">
+      <WatchStar eventSymbol={em.event.symbol} className="absolute top-12 right-3 !bg-light-surface-container dark:!bg-dark-surface-container !text-light-on-surface-variant dark:!text-dark-on-surface-variant" />
+      <h3 className="font-title text-title-md pr-8">
         <Link href={`/events/${em.event.symbol}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
           {em.event.name}
         </Link>

@@ -4,6 +4,7 @@ import { getNews, getPortrait, newsTopic, participants, type Headline, type Port
 import { leagueLabel, pct, status } from "@/lib/view";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
+import { WatchStar } from "./WatchStar";
 
 const ago = (ms: number) => {
   if (!ms) return "";
@@ -18,7 +19,7 @@ const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >
 function Cover({ name, portrait, className = "" }: { name: string; portrait?: Portrait | null; className?: string }) {
   return portrait ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={portrait.url} alt={name} loading="lazy" referrerPolicy="no-referrer" className={`absolute inset-0 w-full h-full object-cover object-top ${className}`} />
+    <img src={portrait.url} alt={name} loading="lazy" referrerPolicy="no-referrer" className={portrait.kind === "badge" ? `absolute inset-0 w-full h-full object-contain p-6 bg-light-surface-container dark:bg-dark-surface-container ${className}` : `absolute inset-0 w-full h-full object-cover object-top ${className}`} />
   ) : (
     <div aria-label={name} role="img" className={`absolute inset-0 w-full h-full bg-gradient-to-br ${ART[hash(name) % ART.length]} flex items-center justify-center font-headline text-white/90 text-[56px] ${className}`}>
       {name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}
@@ -73,6 +74,7 @@ export async function HotCard({ em, feature = false }: { em: EventMarket; featur
             <span className="w-2 h-2 rounded-full bg-[#FF5C6C] motion-safe:animate-pulse" aria-hidden="true" /> Live
           </span>
         )}
+        <WatchStar eventSymbol={em.event.symbol} className="absolute top-3 right-3" />
         <span className="absolute bottom-2 left-3 right-3 font-label text-label-md text-white/90 truncate">{leagueLabel(em.event)} · {st.live ? "In play" : st.label}</span>
       </div>
       <div className="p-gutter-lg flex flex-col gap-gutter-md flex-1 justify-between">
@@ -115,23 +117,36 @@ export async function NewsStrip({ events }: { events: EventMarket[] }) {
       <ul className="grid gap-gutter-md grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
         {shown.map(({ t, h, p }) => (
           <li key={t.name}>
-            <a href={h!.url} target="_blank" rel="noopener noreferrer" className="lift group flex flex-col rounded-xl overflow-hidden border border-light-outline-variant/50 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-dark-surface-container-low h-full">
-              <span className="block h-[150px] overflow-hidden relative">
-                {h!.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={h!.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-                ) : (
-                  <Cover name={t.name} portrait={p} />
-                )}
-                <span className="absolute left-3 bottom-3 px-gutter-sm py-0.5 rounded-full bg-black/60 text-white font-label text-label-md backdrop-blur">{t.name}</span>
-              </span>
-              <span className="p-gutter-md flex flex-col gap-gutter-xs">
-                <span className="font-title text-title-md leading-snug line-clamp-3">{h!.title}</span>
-                <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1">
-                  {h!.source} {h!.at ? `· ${ago(h!.at)}` : ""} <Icon name="north_east" size={12} />
+            {h!.image || p ? (
+              <a href={h!.url} target="_blank" rel="noopener noreferrer" className="lift group flex flex-col rounded-xl overflow-hidden border border-light-outline-variant/50 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-dark-surface-container-low h-full">
+                <span className="block h-[150px] overflow-hidden relative">
+                  {h!.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={h!.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                  ) : (
+                    <Cover name={t.name} portrait={p} />
+                  )}
+                  <span className="absolute left-3 bottom-3 px-gutter-sm py-0.5 rounded-full bg-black/60 text-white font-label text-label-md backdrop-blur">{t.name}</span>
                 </span>
-              </span>
-            </a>
+                <span className="p-gutter-md flex flex-col gap-gutter-xs">
+                  <span className="font-title text-title-md leading-snug line-clamp-3">{h!.title}</span>
+                  <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1">
+                    {h!.source} {h!.at ? `· ${ago(h!.at)}` : ""} <Icon name="north_east" size={12} />
+                  </span>
+                </span>
+              </a>
+            ) : (
+              <a href={h!.url} target="_blank" rel="noopener noreferrer" className="lift flex gap-gutter-md rounded-xl border border-light-outline-variant/50 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md h-full">
+                <Avatar name={t.name} size={52} />
+                <span className="flex flex-col gap-gutter-xs min-w-0">
+                  <span className="font-label text-label-md text-light-primary dark:text-dark-primary">{t.name}</span>
+                  <span className="font-title text-title-sm leading-snug line-clamp-3">{h!.title}</span>
+                  <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1">
+                    {h!.source} {h!.at ? `· ${ago(h!.at)}` : ""} <Icon name="north_east" size={12} />
+                  </span>
+                </span>
+              </a>
+            )}
           </li>
         ))}
       </ul>
