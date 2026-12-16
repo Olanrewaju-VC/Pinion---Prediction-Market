@@ -82,3 +82,9 @@ Sentry (errors), PostHog (analytics), Axiom (logs). Free tiers, five minutes eac
 | Now | GitHub repo URL, Vercel preview URL | any password or key |
 | Soon | Convex deployment name, Clerk publishable key, answer: Clerk or Convex Auth, spelling of "Dojah" | secret keys |
 | When Crypto.com replies | what they said and answers to the open questions | API key and secret |
+
+## News and pictures (before launch)
+
+- **Headlines** currently come from Google News' public feed. Google's terms limit that feed to personal, non-commercial use, so it is fine for testing only. Before launch, switch `getNews` in `apps/web/src/lib/media.ts` to a licensed news API (for example NewsAPI.org, GNews or Bing News). You create the account and keep the key; it goes in Vercel as a server-only variable.
+- **Portraits** come from Wikipedia. Those images carry Creative Commons or similar licences that need credit. Before launch, show the credit next to each portrait or buy licensed sports imagery (for example from the data provider you choose for scores).
+- Only team and player names are sent to these services. Nothing about users is.

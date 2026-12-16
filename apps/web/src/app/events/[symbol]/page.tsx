@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { primaryGroup } from "@pinion/exchange";
 import { Comments } from "@/components/Comments";
+import { EventNews, FaceOff } from "@/components/Rich";
+import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { PriceChart } from "@/components/PriceChart";
@@ -73,6 +75,7 @@ export default async function EventPage({
           {leagueLabel(em.event)} · {st.live ? "LIVE" : st.label}
         </span>
         <h1 className="font-headline text-headline-lg">{em.event.name}</h1>
+        <Suspense fallback={null}><FaceOff em={em} size={84} /></Suspense>
         {em.event.venue && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{em.event.venue}</p>}
       </header>
 
@@ -139,6 +142,10 @@ export default async function EventPage({
           </div>
         </section>
       )}
+
+      <Suspense fallback={null}>
+        <EventNews em={em} />
+      </Suspense>
 
       <Comments eventSymbol={em.event.symbol} />
     </Shell>
