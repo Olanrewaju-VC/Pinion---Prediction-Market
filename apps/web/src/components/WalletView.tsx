@@ -60,7 +60,6 @@ export function WalletView() {
       {testMode?.enabled && (
         <section className={box} aria-label="Test funds">
           <h2 className="font-headline text-headline-sm">Test funds</h2>
-          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Test mode is on. Add play money to try orders. It is not real money and cannot be withdrawn.</p>
           <div className="flex gap-gutter-sm flex-wrap">
             {[10000, 50000, 200000].map((a) => (
               <button key={a} disabled={topping} onClick={async () => { setTopping(true); try { await topUp({ amountNgn: a }); } finally { setTopping(false); } }} className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50 tabular-nums">
@@ -102,18 +101,13 @@ export function WalletView() {
           </>
         )}
 
-        {tab === "withdraw" && (
-          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Withdrawals settle to a bank account that matches your verified BVN or NIN name. Link a bank account after verification.
-          </p>
-        )}
+        {tab === "withdraw" && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Bank withdrawals are coming soon.</p>}
 
         <button disabled className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">
           {tab === "deposit" ? `Deposit ₦${Number(amount || 0).toLocaleString("en-NG")}` : "Withdraw"}
         </button>
         <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Payments are not connected yet. Deposits and withdrawals switch on once Paystack and OPay are approved for Pinion.
-        </p>
+          Deposits and withdrawals are coming soon.</p>
       </section>
 
       <section className={box} aria-label="Recent transactions">

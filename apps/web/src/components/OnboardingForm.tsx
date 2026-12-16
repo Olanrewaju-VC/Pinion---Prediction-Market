@@ -42,10 +42,9 @@ export function OnboardingForm() {
 
   return (
     <div className="flex flex-col gap-gutter-lg max-w-xl">
-      <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Prediction markets carry real financial risk. Outcomes are never guaranteed.</p>
       <label className="flex gap-gutter-md items-start font-body text-body-md">
         <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="mt-1 w-5 h-5" />
-        <span>I confirm that I am 18 years or older, reside in Nigeria, and understand that if my prediction is wrong I can lose the full cost and fee of my order.</span>
+        <span>I am 18 or older, live in Nigeria, and understand I can lose what I pay.</span>
       </label>
       <Turnstile onToken={setToken} />
       {error && <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">{error}</p>}

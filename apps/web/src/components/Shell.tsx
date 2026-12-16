@@ -22,11 +22,11 @@ export function Shell({ children, rail }: { children: ReactNode; rail?: ReactNod
           <SideNav />
         </div>
         <div className="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-md">New to prediction markets?</span>
-          <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Try Practice mode with live prices and zero money at risk.</p>
-          <Link href="/learn" className="mt-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-gutter-xs">
-            Open Learn <Icon name="arrow_forward" size={16} />
+          <span className="font-label text-label-md">New here?</span>
+          <Link href="/demo" className="mt-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-gutter-xs">
+            Try the demo <Icon name="arrow_forward" size={16} />
           </Link>
+          <Link href="/faq" className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">FAQ</Link>
         </div>
       </aside>
 

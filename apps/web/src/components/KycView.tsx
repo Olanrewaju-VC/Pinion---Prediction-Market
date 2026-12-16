@@ -24,12 +24,12 @@ export function KycView() {
   return (
     <div className="flex flex-col gap-gutter-lg">
       <section className={box}>
-        <p className="font-label text-label-md rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-md py-gutter-sm">Test mode: verification is skipped. You can browse, fund a test wallet and place simulated orders without it.</p>
+        <p className="font-label text-label-md rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-md py-gutter-sm">Verification is skipped in test mode.</p>
         <div className="flex items-center gap-gutter-sm">
           <Icon name="pending" className="text-light-primary dark:text-dark-primary" />
           <h2 className="font-headline text-headline-sm">{STATUS[me.kycStatus]}</h2>
         </div>
-        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Complete your BVN or NIN and a liveness selfie to unlock Tier 2 limits.</p>
+        <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Verify to raise your limits.</p>
       </section>
 
       <section className={box} aria-label="Verification tiers">
@@ -59,7 +59,7 @@ export function KycView() {
           ))}
         </ul>
         <button disabled className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">Submit & continue to Pinion</button>
-        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Identity checks run through Dojah. They are not connected yet, so these steps are not active.</p>
+        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Identity checks are coming soon.</p>
       </section>
     </div>
   );

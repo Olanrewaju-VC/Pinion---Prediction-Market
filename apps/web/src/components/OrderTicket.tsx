@@ -122,11 +122,6 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
           <span className="tabular-nums text-label-md">{noOffered ? ngn(outcome.noPriceUsd) : "Buy only"}</span>
         </button>
       </div>
-      {effectiveSide === "no" && outcome.noLabel && (
-        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          NO means you back {outcome.noLabel}, at that outcome&apos;s own market price.
-        </p>
-      )}
 
       <label className="flex flex-col gap-gutter-xs">
         <span className="font-label text-label-md">Stake (₦{minOrderNgn} minimum)</span>
@@ -170,9 +165,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
           {result.text} {result.ok && <Link href="/portfolio" className="underline">View portfolio</Link>}
         </p>
       )}
-      <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        {testMode?.enabled ? "TEST MODE: orders use live prices but are simulated with play money. Nothing reaches the exchange." : "Live trading is not switched on yet."} Naira amounts use an illustrative rate of ₦{ngnPerUsd} per $1.
-      </p>
+      {testMode?.enabled && <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Test mode · play money</p>}
     </section>
   );
 }
