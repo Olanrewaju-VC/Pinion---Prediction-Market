@@ -13,7 +13,7 @@ const ITEMS = [
 
 const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href) || (href === "/markets" && path.startsWith("/events")));
 
-export function SideNav() {
+export function SideNav({ collapsed = false }: { collapsed?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Primary" className="flex flex-col gap-gutter-xs">
@@ -24,14 +24,15 @@ export function SideNav() {
             key={i.href}
             href={i.href}
             aria-current={on ? "page" : undefined}
-            className={`min-h-[36px] px-gutter-md rounded-md flex items-center gap-gutter-md font-label text-label-lg ${
+            title={collapsed ? i.label : undefined}
+            className={`min-h-[36px] px-gutter-md rounded-md flex items-center gap-gutter-md font-label text-label-lg transition active:scale-95 ${
               on
                 ? "bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"
                 : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
             }`}
           >
             <Icon name={i.icon} fill={on} />
-            {i.label}
+            {!collapsed && i.label}
           </Link>
         );
       })}

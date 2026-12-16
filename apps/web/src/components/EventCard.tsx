@@ -4,7 +4,7 @@ import { primaryGroup, type EventMarket } from "@pinion/exchange";
 import { leagueLabel, ngnFromUsd, payoutNgn, pct, status, volume } from "@/lib/view";
 
 // Segment colours follow the design system: cyan for the first side, amber for the second, a quiet slate for a draw.
-const SEGMENT = ["bg-light-primary dark:bg-dark-primary", "bg-light-tertiary dark:bg-dark-tertiary", "bg-light-outline dark:bg-dark-outline"];
+const SEGMENT = ["bg-light-primary dark:bg-dark-primary text-light-primary dark:text-dark-primary", "bg-light-tertiary dark:bg-dark-tertiary text-light-tertiary dark:text-dark-tertiary", "bg-light-outline dark:bg-dark-outline text-light-outline dark:text-dark-outline"];
 const TEXT = ["text-light-primary dark:text-dark-primary", "text-light-tertiary dark:text-dark-tertiary", "text-light-on-surface-variant dark:text-dark-on-surface-variant"];
 
 export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolean }) {
@@ -19,7 +19,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
 
   return (
     <article
-      className={`${wide ? "" : "shrink-0 w-[290px] sm:w-[310px]"} relative rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md transition-colors hover:border-light-primary dark:hover:border-dark-primary focus-within:border-light-primary dark:focus-within:border-dark-primary`}
+      className={`${wide ? "" : "shrink-0 w-[290px] sm:w-[310px]"} relative glass lift rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md`}
     >
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{leagueLabel(em.event)}</span>
@@ -42,9 +42,9 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
       </h3>
 
       {total > 0 && (
-        <div className="flex h-1.5 w-full gap-0.5 rounded-full overflow-hidden" role="img" aria-label={`Chances: ${g.outcomes.map((o) => `${o.shortLabel} ${pct(o.probability)}`).join(", ")}`}>
+        <div className="flex h-2 w-full gap-0.5 rounded-full" role="img" aria-label={`Chances: ${g.outcomes.map((o) => `${o.shortLabel} ${pct(o.probability)}`).join(", ")}`}>
           {g.outcomes.map((o, i) => (
-            <span key={o.instrument.symbol} className={SEGMENT[colour(i)]} style={{ flexGrow: Math.max(weights[i] ?? 0, 0.02) }} />
+            <span key={o.instrument.symbol} className={`bar-seg ${SEGMENT[colour(i)]}`} style={{ flexGrow: Math.max(weights[i] ?? 0, 0.02) }} />
           ))}
         </div>
       )}
@@ -61,7 +61,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
           );
           const cls = "rounded-md bg-light-surface-container dark:bg-dark-surface-container-high px-gutter-md py-gutter-sm flex flex-col gap-0.5 min-w-0";
           return buyable ? (
-            <Link key={o.instrument.symbol} href={`/events/${em.event.symbol}?pick=${encodeURIComponent(o.instrument.symbol)}&side=yes`} className={`${cls} hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary`}>
+            <Link key={o.instrument.symbol} href={`/events/${em.event.symbol}?pick=${encodeURIComponent(o.instrument.symbol)}&side=yes`} className={`${cls} press hover:bg-light-primary-container dark:hover:bg-dark-primary-container focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary`}>
               {inner}
             </Link>
           ) : (

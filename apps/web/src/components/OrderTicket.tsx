@@ -52,7 +52,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
   }
 
   return (
-    <section aria-label="Quick order" className="flex flex-col gap-gutter-lg">
+    <section aria-label="Quick order" className="glass rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 p-gutter-lg flex flex-col gap-gutter-lg shadow-[0_0_40px_-18px] shadow-light-primary dark:shadow-dark-primary">
       <h2 className="font-headline text-headline-sm">Order ticket</h2>
 
       {groups.length > 1 && (
@@ -155,7 +155,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
         type="button"
         disabled={busy || !isAuthenticated || !testMode?.enabled || testMode.paused || !quote?.ok || !instrument}
         onClick={submit}
-        className="min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
+        className="press min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50 shadow-[0_0_22px_-6px] shadow-light-primary dark:shadow-dark-primary"
       >
         {busy ? "Placing order…" : `Place order${buying ? ` · ${buying}` : ""}`}
       </button>

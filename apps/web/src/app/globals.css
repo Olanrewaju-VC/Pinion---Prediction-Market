@@ -6,3 +6,53 @@
 [hidden] { display: none !important; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Ambient background: a faint cyan and amber glow behind the content */
+body {
+  background-image:
+    radial-gradient(60rem 36rem at 8% -10%, rgb(0 138 168 / 0.10), transparent 60%),
+    radial-gradient(48rem 32rem at 100% 110%, rgb(176 96 0 / 0.07), transparent 60%);
+  background-attachment: fixed;
+}
+.dark body {
+  background-image:
+    radial-gradient(60rem 36rem at 8% -10%, rgb(108 211 247 / 0.11), transparent 60%),
+    radial-gradient(48rem 32rem at 100% 110%, rgb(255 183 77 / 0.06), transparent 60%);
+}
+
+/* Glass surface used by cards and the order ticket */
+.glass {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%);
+  backdrop-filter: blur(10px);
+}
+
+/* Interactive card: lifts and picks up a glow on hover or keyboard focus */
+.lift {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease-out, border-color 120ms ease-out;
+}
+.lift:hover, .lift:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -14px rgb(0 138 168 / 0.55), 0 0 0 1px rgb(0 138 168 / 0.25);
+}
+.dark .lift:hover, .dark .lift:focus-within {
+  box-shadow: 0 10px 34px -14px rgb(108 211 247 / 0.5), 0 0 0 1px rgb(108 211 247 / 0.28);
+}
+
+/* Probability bar draws in once, then glows softly */
+@keyframes bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-seg { transform-origin: left center; animation: bar-in 700ms cubic-bezier(0.2, 0, 0, 1) both; box-shadow: 0 0 10px -1px currentColor; }
+
+/* A new price blinks once so changes are noticed */
+@keyframes flash { 0% { background-color: rgb(108 211 247 / 0.35); } 100% { background-color: transparent; } }
+.flash { animation: flash 700ms ease-out; }
+
+/* Pressable controls */
+.press { transition: transform 120ms ease-out, filter 120ms ease-out; }
+.press:hover { filter: brightness(1.08); }
+.press:active { transform: scale(0.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lift, .press { transition: none; }
+  .lift:hover, .lift:focus-within { transform: none; }
+  .bar-seg, .flash { animation: none; }
+}

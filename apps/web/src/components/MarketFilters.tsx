@@ -32,7 +32,7 @@ export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: 
   const active = ["q", "sport", "league", "when", "type", "max", "sort"].filter((k) => get(k) && !(k === "sort" && get(k) === "soonest"));
 
   const chip = (on: boolean) =>
-    `shrink-0 min-h-[36px] px-gutter-lg rounded-full font-label text-label-md inline-flex items-center transition-colors ${
+    `press shrink-0 min-h-[36px] px-gutter-lg rounded-full font-label text-label-md inline-flex items-center ${
       on
         ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
         : "bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"
