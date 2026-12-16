@@ -24,3 +24,8 @@ export async function listMarketsSafe(opts?: Parameters<PublicMarketData["listMa
     return { markets: [], error: true };
   }
 }
+
+/** The low-level public client (live or sandbox only). Used by the status page and notices. Returns null in mock mode. */
+export function rawClient() {
+  return MODE === "mock" ? null : createPublicClient({ baseUrl: BASE_URLS[MODE], revalidate: 30, timeoutMs: 12_000 });
+}

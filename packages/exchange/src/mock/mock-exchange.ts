@@ -186,6 +186,35 @@ export function createMockPublicClient(opts: { now?: () => number } = {}): Publi
       const { tickers } = build(clock());
       return tickers.filter((t) => names.includes(t.i));
     },
+    async getCandlesticks(name) {
+      // Synthetic, so the chart and trade list can be seen without the live exchange.
+      const { tickers } = build(clock());
+      const t = tickers.find((x) => x.i === name);
+      const base = Number(t?.k ?? 0.5);
+      const now = clock();
+      return Array.from({ length: 24 }, (_, n) => {
+        const c = Math.min(0.97, Math.max(0.03, base + Math.sin(n / 3) * 0.06 - 0.02));
+        return { t: now - (24 - n) * 3600_000, o: c.toFixed(2), h: (c + 0.02).toFixed(2), l: (c - 0.02).toFixed(2), c: c.toFixed(2), v: String(40 + n * 7) };
+      });
+    },
+    async getTrades(name) {
+      const { tickers } = build(clock());
+      const t = tickers.find((x) => x.i === name);
+      const base = Number(t?.k ?? 0.5);
+      return Array.from({ length: 6 }, (_, n) => ({ d: String(n), t: clock() - n * 420_000, p: (base - (n % 2) * 0.01).toFixed(2), q: String(20 + n * 15), s: n % 2 ? "SELL" : "BUY", i: name }));
+    },
+    async getRiskParameters() {
+      return { default_max_product_leverage_for_spot: "1.0" };
+    },
+    async getDepositInstruments() {
+      return [{ symbol: "USD", inst_type: "CCY" }];
+    },
+    async getAnnouncements() {
+      return [];
+    },
+    async getInsurance() {
+      return {};
+    },
     async getBook(name, depth = 10): Promise<RawBook> {
       const { tickers } = build(clock());
       const t = tickers.find((x) => x.i === name);

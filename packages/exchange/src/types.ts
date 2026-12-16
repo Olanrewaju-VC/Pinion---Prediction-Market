@@ -178,7 +178,15 @@ export type ListMarketsOptions = {
   now?: number;
 };
 
+/** One price candle. Prices are USD per contract (0 to 1). */
+export type Candle = { t: number; open: string; high: string; low: string; close: string; volume: string };
+/** One executed trade. */
+export type Trade = { t: number; price: string; quantity: string; side: "BUY" | "SELL" | undefined };
+export type Timeframe = "1m" | "5m" | "15m" | "30m" | "1h" | "4h" | "1D";
+
 export interface PublicMarketData {
+  getCandles(instrumentSymbol: string, timeframe?: Timeframe): Promise<Candle[]>;
+  getTrades(instrumentSymbol: string, count?: number): Promise<Trade[]>;
   listMarkets(opts?: ListMarketsOptions): Promise<EventMarket[]>;
   getEventMarket(eventSymbol: string): Promise<EventMarket | null>;
   getBook(instrumentSymbol: string, depth?: number): Promise<Book>;

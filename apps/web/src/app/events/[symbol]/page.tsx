@@ -4,6 +4,7 @@ import { primaryGroup } from "@pinion/exchange";
 import { Comments } from "@/components/Comments";
 import { EventNews, FaceOff } from "@/components/Rich";
 import { Suspense } from "react";
+import { RecentTrades } from "@/components/RecentTrades";
 import { Icon } from "@/components/Icon";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { PriceChart } from "@/components/PriceChart";
@@ -48,6 +49,13 @@ export default async function EventPage({
 
   const st = status(em.event);
   const main = primaryGroup(em);
+  const chartOutcomes = (main?.outcomes ?? []).filter((o) => o.buyPriceUsd).slice(0, 3);
+  const [candles, trades] = await Promise.all([
+    Promise.all(chartOutcomes.map((o) => market().getCandles(o.instrument.symbol, "1h").catch(() => []))),
+    Promise.all(chartOutcomes.map((o) => market().getTrades(o.instrument.symbol, 10).then((t) => t.map((x) => ({ ...x, label: o.shortLabel }))).catch(() => []))),
+  ]);
+  const seed = Object.fromEntries(chartOutcomes.map((o, i) => [o.instrument.symbol, candles[i]!.map((c) => ({ t: c.t, v: Number(c.close) * 100 }))]));
+  const tradeRows = trades.flat().sort((a, b) => b.t - a.t);
   const book = main?.outcomes[0] ? await market().getBook(main.outcomes[0].instrument.symbol, 6).catch(() => null) : null;
   const tickets = em.groups.filter((g) => g.tradable).map(toTicketGroup);
 
@@ -82,7 +90,7 @@ export default async function EventPage({
       <LiveRefresh />
 
       {main && main.outcomes.some((o) => o.buyPriceUsd) && (
-        <PriceChart outcomes={main.outcomes.filter((o) => o.buyPriceUsd).map((o) => ({ instrument: o.instrument.symbol, label: o.shortLabel, nowPrice: Number(o.buyPriceUsd) }))} />
+        <PriceChart seed={seed} outcomes={main.outcomes.filter((o) => o.buyPriceUsd).map((o) => ({ instrument: o.instrument.symbol, label: o.shortLabel, nowPrice: Number(o.buyPriceUsd) }))} />
       )}
 
       {tickets.length > 0 && <div className="lg:hidden">{ticket}</div>}
@@ -142,6 +150,8 @@ export default async function EventPage({
           </div>
         </section>
       )}
+
+      <RecentTrades rows={tradeRows} />
 
       <Suspense fallback={null}>
         <EventNews em={em} />

@@ -52,6 +52,15 @@ export interface PublicClient {
   getInstruments(p?: GetInstrumentsParams): Promise<{ data: RawInstrument[]; nextCursor?: string }>;
   getTickers(instrumentNames: string[]): Promise<RawTicker[]>;
   getBook(instrumentName: string, depth?: number): Promise<RawBook>;
+  getCandlesticks(instrumentName: string, timeframe?: string): Promise<Array<Record<string, unknown>>>;
+  getTrades(instrumentName: string, count?: number): Promise<Array<Record<string, unknown>>>;
+  /** Account-wide settings, such as leverage limits. Shape is the exchange's own. */
+  getRiskParameters(): Promise<Record<string, unknown>>;
+  /** Currencies the exchange accepts as deposits. */
+  getDepositInstruments(): Promise<Array<Record<string, unknown>>>;
+  /** Exchange notices. Currently answers with an internal error on the exchange side, so callers must expect a failure. */
+  getAnnouncements(): Promise<Array<Record<string, unknown>>>;
+  getInsurance(instrumentName: string): Promise<Record<string, unknown>>;
 }
 
 type Envelope<T> = { id?: number; method?: string; code: number; message?: string; result?: T };
@@ -112,6 +121,27 @@ export function createPublicClient(opts: PublicClientOptions): PublicClient {
     },
     async getBook(name, depth = 10) {
       return call<RawBook>("public/get-book", { instrument_name: name, depth });
+    },
+    async getCandlesticks(name, timeframe = "1m") {
+      const r = await call<{ data?: Array<Record<string, unknown>> }>("public/get-candlestick", { instrument_name: name, timeframe });
+      return r.data ?? [];
+    },
+    async getTrades(name, count = 25) {
+      const r = await call<{ data?: Array<Record<string, unknown>> }>("public/get-trades", { instrument_name: name, count });
+      return r.data ?? [];
+    },
+    async getRiskParameters() {
+      return call<Record<string, unknown>>("public/get-risk-parameters", {});
+    },
+    async getDepositInstruments() {
+      return call<Array<Record<string, unknown>>>("public/get-deposit-instruments", {});
+    },
+    async getAnnouncements() {
+      const r = await call<Array<Record<string, unknown>> | { data?: Array<Record<string, unknown>> }>("public/get-announcements", {});
+      return Array.isArray(r) ? r : (r.data ?? []);
+    },
+    async getInsurance(name) {
+      return call<Record<string, unknown>>("public/get-insurance", { instrument_name: name });
     },
   };
 }

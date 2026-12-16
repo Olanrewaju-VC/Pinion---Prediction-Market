@@ -4,7 +4,7 @@ import { Logo } from "./Logo";
 const cols = [
   { title: "Trade", links: [["Markets", "/markets"], ["Portfolio", "/portfolio"], ["Activity", "/activity"], ["Practice mode", "/demo"]] },
   { title: "Account", links: [["Wallet", "/wallet"], ["Profile", "/account"], ["Limits and breaks", "/account/limits"], ["Verify identity", "/account/kyc"]] },
-  { title: "Help", links: [["FAQ", "/faq"], ["How prices work", "/faq"], ["How settlement works", "/faq"], ["Play responsibly", "/account/limits"]] },
+  { title: "Help", links: [["FAQ", "/faq"], ["How prices work", "/faq"], ["How settlement works", "/faq"], ["Play responsibly", "/account/limits"], ["System status", "/status"]] },
 ] as const;
 
 export function Footer() {

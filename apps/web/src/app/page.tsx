@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { isInPlay } from "@pinion/exchange";
 import { EventCard } from "@/components/EventCard";
 import { HotCard, NewsStrip } from "@/components/Rich";
+import { Notices } from "@/components/Notices";
 import { Shell } from "@/components/Shell";
 import { SportChips } from "@/components/SportChips";
 import { WelcomeBanner } from "@/components/WelcomeBanner";
@@ -38,6 +39,7 @@ export default async function Home() {
     <Shell wide>
       <WelcomeBanner />
       {error && <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">Live prices are unavailable right now. Please try again in a moment.</p>}
+      <Suspense fallback={null}><Notices /></Suspense>
       <SportChips sports={sports} />
 
       {hot[0] && (

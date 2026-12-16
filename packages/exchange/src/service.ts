@@ -7,7 +7,7 @@ import {
   normalizeInstrument,
   normalizeTicker,
 } from "./markets";
-import type { Book, EventMarket, ListMarketsOptions, PublicMarketData, Ticker } from "./types";
+import type { Book, Candle, EventMarket, Timeframe, Trade, ListMarketsOptions, PublicMarketData, Ticker } from "./types";
 
 const chunk = <T>(arr: T[], size: number): T[][] => {
   const out: T[][] = [];
@@ -101,6 +101,22 @@ export function createMarketData(client: PublicClient): PublicMarketData {
       const instruments = data.map(normalizeInstrument);
       const tickers = await tickersFor(instruments.filter((i) => i.tradable).map((i) => i.symbol));
       return buildEventMarket(eventFromInstrument(first), instruments, tickers);
+    },
+
+    async getCandles(symbol: string, timeframe: Timeframe = "1h"): Promise<Candle[]> {
+      const rows = await client.getCandlesticks(symbol, timeframe);
+      return rows
+        .map((r) => ({ t: Number(r.t), open: String(r.o), high: String(r.h), low: String(r.l), close: String(r.c), volume: String(r.v ?? "0") }))
+        .filter((c) => Number.isFinite(c.t) && Number.isFinite(Number(c.close)))
+        .sort((a, b) => a.t - b.t);
+    },
+
+    async getTrades(symbol: string, count = 25): Promise<Trade[]> {
+      const rows = await client.getTrades(symbol, count);
+      return rows
+        .map((r) => ({ t: Number(r.t), price: String(r.p), quantity: String(r.q), side: r.s === "BUY" || r.s === "SELL" ? (r.s as "BUY" | "SELL") : undefined }))
+        .filter((x) => Number.isFinite(x.t) && Number.isFinite(Number(x.price)))
+        .sort((a, b) => b.t - a.t);
     },
 
     async getBook(symbol: string, depth = 10): Promise<Book> {

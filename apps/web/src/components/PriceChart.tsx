@@ -14,11 +14,11 @@ const RANGES = [
 const COLORS = ["text-light-primary dark:text-dark-primary", "text-light-tertiary dark:text-dark-tertiary", "text-light-secondary dark:text-dark-secondary"];
 const W = 640, H = 220, PAD = { l: 36, r: 12, t: 12, b: 22 };
 
-type Pt = { t: number; v: number };
+export type Pt = { t: number; v: number };
 
 
 /** Chance over time for each outcome, from the exchange's live prices. Hover or drag to read any moment. */
-export function PriceChart({ outcomes }: { outcomes: ChartOutcome[] }) {
+export function PriceChart({ outcomes, seed = {} }: { outcomes: ChartOutcome[]; /** Past points from exchange candles, by instrument. Filled in under our own recorded prices. */ seed?: Record<string, Pt[]> }) {
   const watch = useMutation(api.prices.watch);
   const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[1]);
   const [now, setNow] = useState(0); // set after mount so the server and browser render the same HTML
@@ -42,7 +42,10 @@ export function PriceChart({ outcomes }: { outcomes: ChartOutcome[] }) {
 
   const series: Pt[][] = useMemo(() => {
     return [h0, h1, h2].slice(0, shown.length).map((h, i) => {
-      const pts: Pt[] = (h ?? []).filter((r) => r.ask !== null).map((r) => ({ t: r.t, v: (r.ask as number) * 100 }));
+      const own: Pt[] = (h ?? []).filter((r) => r.ask !== null).map((r) => ({ t: r.t, v: (r.ask as number) * 100 }));
+      const firstOwn = own[0]?.t ?? Infinity;
+      const past = (seed[shown[i]!.instrument] ?? []).filter((p) => p.t >= since && p.t < firstOwn);
+      const pts: Pt[] = [...past, ...own];
       const live = shown[i]!.nowPrice;
       if (live !== null) pts.push({ t: now, v: live * 100 });
       return pts;
