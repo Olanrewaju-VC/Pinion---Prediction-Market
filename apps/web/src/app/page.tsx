@@ -16,7 +16,7 @@ export default async function Home() {
   const sports = [...new Set(all.map((m) => m.event.sport).filter((s): s is string => !!s))].sort();
 
   return (
-    <Shell>
+    <Shell wide>
       <WelcomeBanner />
       {error && <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">Live prices are unavailable right now. Please try again in a moment.</p>}
       <SportChips sports={sports} />
@@ -40,7 +40,7 @@ export default async function Home() {
         {upcoming.length === 0 ? (
           <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No upcoming events right now. Check back shortly.</p>
         ) : (
-          <div className="grid gap-gutter-md sm:grid-cols-2">
+          <div className="grid gap-gutter-md grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">
             {upcoming.slice(0, 12).map((m) => (
               <EventCard key={m.event.symbol} em={m} wide />
             ))}

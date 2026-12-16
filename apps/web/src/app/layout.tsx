@@ -12,6 +12,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem(\"pinion-sidebar-collapsed\")===\"1\")document.documentElement.dataset.sb=\"1\"}catch(e){}" }} />
         <link
           href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@500;600&display=swap"
           rel="stylesheet"

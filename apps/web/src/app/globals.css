@@ -10,13 +10,13 @@
 /* Ambient background: a faint cyan and amber glow behind the content */
 body {
   background-image:
-    radial-gradient(60rem 36rem at 8% -10%, rgb(0 138 168 / 0.10), transparent 60%),
+    radial-gradient(60rem 36rem at 8% -10%, rgb(10 108 158 / 0.10), transparent 60%),
     radial-gradient(48rem 32rem at 100% 110%, rgb(176 96 0 / 0.07), transparent 60%);
   background-attachment: fixed;
 }
 .dark body {
   background-image:
-    radial-gradient(60rem 36rem at 8% -10%, rgb(108 211 247 / 0.11), transparent 60%),
+    radial-gradient(60rem 36rem at 8% -10%, rgb(92 225 255 / 0.11), transparent 60%),
     radial-gradient(48rem 32rem at 100% 110%, rgb(255 183 77 / 0.06), transparent 60%);
 }
 
@@ -32,10 +32,10 @@ body {
 }
 .lift:hover, .lift:focus-within {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px -14px rgb(0 138 168 / 0.55), 0 0 0 1px rgb(0 138 168 / 0.25);
+  box-shadow: 0 10px 30px -14px rgb(10 108 158 / 0.55), 0 0 0 1px rgb(10 108 158 / 0.25);
 }
 .dark .lift:hover, .dark .lift:focus-within {
-  box-shadow: 0 10px 34px -14px rgb(108 211 247 / 0.5), 0 0 0 1px rgb(108 211 247 / 0.28);
+  box-shadow: 0 10px 34px -14px rgb(92 225 255 / 0.5), 0 0 0 1px rgb(92 225 255 / 0.28);
 }
 
 /* Probability bar draws in once, then glows softly */
@@ -43,7 +43,7 @@ body {
 .bar-seg { transform-origin: left center; animation: bar-in 700ms cubic-bezier(0.2, 0, 0, 1) both; box-shadow: 0 0 10px -1px currentColor; }
 
 /* A new price blinks once so changes are noticed */
-@keyframes flash { 0% { background-color: rgb(108 211 247 / 0.35); } 100% { background-color: transparent; } }
+@keyframes flash { 0% { background-color: rgb(92 225 255 / 0.35); } 100% { background-color: transparent; } }
 .flash { animation: flash 700ms ease-out; }
 
 /* Pressable controls */
@@ -56,3 +56,14 @@ body {
   .lift:hover, .lift:focus-within { transform: none; }
   .bar-seg, .flash { animation: none; }
 }
+
+/* Sidebar collapse (driven by <html data-sb="1">) */
+.sb { width: 220px; padding-inline: 16px; }
+.sb-anim .sb { transition: width 240ms cubic-bezier(0.2, 0, 0, 1), padding 240ms cubic-bezier(0.2, 0, 0, 1); }
+.sb-show { display: none; }
+html[data-sb="1"] .sb { width: 64px; padding-inline: 8px; }
+html[data-sb="1"] .sb-hide { display: none; }
+html[data-sb="1"] .sb-show { display: inline-flex; }
+html[data-sb="1"] .sb-row { flex-direction: column; gap: 12px; }
+html[data-sb="1"] .sb-foot { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .sb-anim .sb { transition: none; } }

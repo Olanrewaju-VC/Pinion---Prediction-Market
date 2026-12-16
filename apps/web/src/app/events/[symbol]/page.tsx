@@ -42,7 +42,7 @@ export default async function EventPage({
   );
 
   return (
-    <Shell>
+    <Shell rail={ticket}>
       <Link href="/markets" className="min-h-[36px] inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary">
         <Icon name="arrow_back" size={18} /> Markets
       </Link>
@@ -55,7 +55,7 @@ export default async function EventPage({
         {em.event.venue && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{em.event.venue}</p>}
       </header>
 
-      {tickets.length > 0 && ticket}
+      {tickets.length > 0 && <div className="lg:hidden">{ticket}</div>}
 
       {em.groups.length === 0 ? (
         <p className="font-body text-body-md">No markets are open for this event.</p>

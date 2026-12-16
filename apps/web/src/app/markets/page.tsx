@@ -16,7 +16,7 @@ export default async function Markets({ searchParams }: { searchParams: Promise<
   const shown = applyQuery(all, query, Number(FX.ngnPerUsd));
 
   return (
-    <Shell>
+    <Shell wide>
       <h1 className="font-headline text-headline-md">Markets</h1>
       <Suspense>
         <MarketFilters sports={sports} leagues={leagues} />
@@ -34,7 +34,7 @@ export default async function Markets({ searchParams }: { searchParams: Promise<
           No events match these filters. Widen the price or time, or clear all filters.
         </div>
       ) : (
-        <div className="grid gap-gutter-md sm:grid-cols-2">
+        <div className="grid gap-gutter-md grid-cols-[repeat(auto-fill,minmax(270px,1fr))]">
           {shown.map((m) => (
             <EventCard key={m.event.symbol} em={m} wide />
           ))}

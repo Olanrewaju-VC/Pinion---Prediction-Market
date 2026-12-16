@@ -19,7 +19,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
 
   return (
     <article
-      className={`${wide ? "" : "shrink-0 w-[290px] sm:w-[310px]"} relative glass lift rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md`}
+      className={`${wide ? "" : "shrink-0 w-[290px] sm:w-[310px]"} relative glass lift rounded-xl bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-lg flex flex-col gap-gutter-md`}
     >
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{leagueLabel(em.event)}</span>

@@ -52,7 +52,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
   }
 
   return (
-    <section aria-label="Quick order" className="glass rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 p-gutter-lg flex flex-col gap-gutter-lg shadow-[0_0_40px_-18px] shadow-light-primary dark:shadow-dark-primary">
+    <section aria-label="Quick order" className="glass rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 p-gutter-lg flex flex-col gap-gutter-lg shadow-[0_0_40px_-18px] shadow-light-primary dark:shadow-dark-primary">
       <h2 className="font-headline text-headline-sm">Order ticket</h2>
 
       {groups.length > 1 && (
@@ -66,7 +66,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
               setSymbol(g.outcomes[0]?.symbol);
               setSide("yes");
             }}
-            className="min-h-[36px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-label text-label-lg"
+            className="min-h-[36px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-gutter-md font-label text-label-lg"
           >
             {groups.map((g) => (
               <option key={g.key} value={g.key}>
@@ -129,7 +129,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
           inputMode="decimal"
           value={stake}
           onChange={(e) => setStake(e.target.value.replace(/[^\d.]/g, ""))}
-          className="min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric text-numeric-md tabular-nums"
+          className="min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-gutter-md font-numeric text-numeric-md tabular-nums"
         />
       </label>
 
