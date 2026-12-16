@@ -15,6 +15,8 @@ export default defineSchema({
     kycTier: v.number(),
     kycStatus: v.union(v.literal("none"), v.literal("pending"), v.literal("approved"), v.literal("rejected")),
     createdAt: v.number(),
+    /** Set when the person confirms they are 18+, live in Nigeria and understand the risk (PRD 6.1) */
+    riskAcceptedAt: v.optional(v.number()),
   }).index("by_clerkId", ["clerkId"]),
 
   wallets: defineTable({

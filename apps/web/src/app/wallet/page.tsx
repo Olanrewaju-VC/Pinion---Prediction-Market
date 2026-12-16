@@ -1,5 +1,14 @@
-import { Placeholder } from "@/components/Placeholder";
+import { RequireSignIn } from "@/components/RequireSignIn";
+import { Shell } from "@/components/Shell";
+import { WalletView } from "@/components/WalletView";
 
-export default function Page() {
-  return <Placeholder title="Wallet" icon="payments">Naira deposits (Paystack, OPay) and withdrawals come after sign-in and KYC.</Placeholder>;
+export default function Wallet() {
+  return (
+    <Shell>
+      <h1 className="font-headline text-headline-md">Wallet</h1>
+      <RequireSignIn what="your wallet">
+        <WalletView />
+      </RequireSignIn>
+    </Shell>
+  );
 }

@@ -26,6 +26,21 @@ export const store = mutation({
   },
 });
 
+/** Records the 18+ / Nigeria / risk confirmation. Idempotent. */
+export const acceptRisk = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Not signed in");
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+    if (!user) throw new Error("Profile not created yet");
+    if (!user.riskAcceptedAt) await ctx.db.patch(user._id, { riskAcceptedAt: Date.now() });
+  },
+});
+
 export const me = query({
   args: {},
   handler: async (ctx) => {
