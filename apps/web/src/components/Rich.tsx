@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { primaryGroup, type EventMarket } from "@pinion/exchange";
-import { getNews, getPortrait, newsTopic, participants, type Headline } from "@/lib/media";
+import { getNews, getPortrait, newsTopic, participants, type Headline, type Portrait } from "@/lib/media";
 import { leagueLabel, pct, status } from "@/lib/view";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
@@ -10,14 +10,29 @@ const ago = (ms: number) => {
   const h = Math.max(1, Math.round((Date.now() - ms) / 3_600_000));
   return h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 };
+const SIDE = ["bg-[#5CE1FF]", "bg-[#FFB347]", "bg-[#9DB8FF]"];
+const ART = ["from-[#0A6C9E] to-[#4B5FA8]", "from-[#B45F06] to-[#7C2D12]", "from-[#0D6E4E] to-[#0A6C9E]", "from-[#6D28D9] to-[#0A6C9E]", "from-[#BE185D] to-[#B45F06]"];
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/** The two sides of an event with their photos and chances, facing each other. */
+/** Full-bleed photo tile; falls back to generated colour art with big initials. */
+function Cover({ name, portrait, className = "" }: { name: string; portrait?: Portrait | null; className?: string }) {
+  return portrait ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={portrait.url} alt={name} loading="lazy" referrerPolicy="no-referrer" className={`absolute inset-0 w-full h-full object-cover object-top ${className}`} />
+  ) : (
+    <div aria-label={name} role="img" className={`absolute inset-0 w-full h-full bg-gradient-to-br ${ART[hash(name) % ART.length]} flex items-center justify-center font-headline text-white/90 text-[56px] ${className}`}>
+      {name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}
+    </div>
+  );
+}
+
+/** The two sides of an event with their photos and chances, facing each other (used on the event page). */
 export async function FaceOff({ em, size = 72 }: { em: EventMarket; size?: number }) {
   const names = participants(em.event.name);
   const g = primaryGroup(em);
   const portraits = await Promise.all(names.map((n) => getPortrait(n, em.event.sport)));
   const chanceOf = (i: number) => {
-    const o = g?.outcomes.find((x) => x.shortLabel && names[i] && x.label.toLowerCase().includes(names[i]!.split(" ").at(-1)!.toLowerCase()));
+    const o = g?.outcomes.find((x) => names[i] && x.label.toLowerCase().includes(names[i]!.split(" ").at(-1)!.toLowerCase()));
     return o ? pct(o.probability) : null;
   };
   return (
@@ -36,67 +51,82 @@ export async function FaceOff({ em, size = 72 }: { em: EventMarket; size?: numbe
   );
 }
 
-/** A photo-led card, in the spirit of the big featured tiles on prediction sites. */
+/** Photo-led market card: two photos side by side, big title, coloured chance rows. Fixed width so rows scroll and never leave gaps. */
 export async function HotCard({ em, feature = false }: { em: EventMarket; feature?: boolean }) {
   const g = primaryGroup(em);
   if (!g) return null;
   const st = status(em.event);
-  const tradable = g.outcomes.filter((o) => o.instrument.tradable && o.buyPriceUsd);
+  const names = participants(em.event.name);
+  const portraits = await Promise.all(names.map((n) => getPortrait(n, em.event.sport)));
+  const rows = g.outcomes.filter((o) => o.instrument.tradable && o.buyPriceUsd);
   return (
-    <article className={`relative lift glass rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 overflow-hidden flex flex-col ${feature ? "lg:flex-row" : ""}`}>
-      <div className={`relative px-gutter-lg pt-gutter-lg pb-gutter-md bg-gradient-to-b from-light-primary/10 to-transparent dark:from-dark-primary/15 ${feature ? "lg:w-[46%] lg:flex lg:items-center lg:justify-center" : ""}`}>
-        <FaceOff em={em} size={feature ? 96 : 64} />
+    <article className={`relative lift rounded-xl overflow-hidden border border-light-outline-variant/50 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col ${feature ? "lg:flex-row" : ""}`}>
+      <div className={`relative flex ${feature ? "lg:w-1/2 h-[220px] lg:h-[280px]" : "h-[150px]"}`}>
+        {names.map((n, i) => (
+          <div key={n} className="flex-1 overflow-hidden relative">
+            <Cover name={n} portrait={portraits[i]} />
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
         {st.live && (
-          <span role="status" className="absolute top-3 left-3 px-gutter-sm py-0.5 rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container inline-flex items-center gap-1.5 font-label text-label-md">
-            <span className="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error motion-safe:animate-pulse" aria-hidden="true" /> Live
+          <span role="status" className="absolute top-3 left-3 px-gutter-sm py-0.5 rounded-full bg-black/60 text-white inline-flex items-center gap-1.5 font-label text-label-md backdrop-blur">
+            <span className="w-2 h-2 rounded-full bg-[#FF5C6C] motion-safe:animate-pulse" aria-hidden="true" /> Live
           </span>
         )}
+        <span className="absolute bottom-2 left-3 right-3 font-label text-label-md text-white/90 truncate">{leagueLabel(em.event)} · {st.live ? "In play" : st.label}</span>
       </div>
-      <div className="p-gutter-lg flex flex-col gap-gutter-md flex-1 justify-center">
-        <div className="flex items-center justify-between gap-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          <span className="truncate">{leagueLabel(em.event)}</span>
-          <span className="whitespace-nowrap">{st.live ? "In play" : st.label}</span>
-        </div>
-        <h3 className={`font-title ${feature ? "text-headline-sm" : "text-title-md"}`}>
+      <div className="p-gutter-lg flex flex-col gap-gutter-md flex-1 justify-between">
+        <h3 className={`font-headline tracking-tight ${feature ? "text-headline-lg" : "text-title-lg leading-tight"}`}>
           <Link href={`/events/${em.event.symbol}`} className="after:absolute after:inset-0 focus-visible:outline-none">{em.event.name}</Link>
         </h3>
-        <div className={`relative z-10 grid gap-gutter-sm ${tradable.length >= 3 ? "grid-cols-3" : "grid-cols-2"}`}>
-          {tradable.map((o, i) => (
-            <Link key={o.instrument.symbol} href={`/events/${em.event.symbol}?pick=${encodeURIComponent(o.instrument.symbol)}&side=yes`} className={`press rounded-md px-gutter-md py-gutter-sm text-center font-label text-label-lg ${o.instrument.outcomeType === "Draw" ? "bg-light-surface-container dark:bg-dark-surface-container-high" : i === 0 ? "bg-light-primary-container/25 dark:bg-dark-primary-container/60 text-light-primary dark:text-dark-primary" : "bg-light-tertiary-container/40 dark:bg-dark-tertiary-container/50 text-light-tertiary dark:text-dark-tertiary"}`}>
-              <span className="block truncate font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">{o.shortLabel}</span>
-              {pct(o.probability)} · {(1 / Number(o.buyPriceUsd)).toFixed(2)}x
-            </Link>
+        <ul className="flex flex-col gap-gutter-xs">
+          {rows.slice(0, 3).map((o, i) => (
+            <li key={o.instrument.symbol} className="flex items-center gap-gutter-sm font-body text-body-md">
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${SIDE[i % 3]}`} aria-hidden="true" />
+              <span className="flex-1 truncate text-light-on-surface-variant dark:text-dark-on-surface-variant">{o.shortLabel}</span>
+              <span className="font-numeric text-numeric-md">{pct(o.probability)}</span>
+              <span className="w-[52px] text-right font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">{(1 / Number(o.buyPriceUsd)).toFixed(2)}x</span>
+            </li>
           ))}
-        </div>
+        </ul>
+        <div className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{Number(g.volumeUsd) > 0 ? "Traded recently" : "New market"}</div>
       </div>
     </article>
   );
 }
 
-/** Headlines about the people and teams in the hottest events, each with that person's photo. */
+/** Photo news tiles (article image when the news source gives one, otherwise the person's photo). */
 export async function NewsStrip({ events }: { events: EventMarket[] }) {
   const seen = new Set<string>();
   const topics: Array<{ name: string; sport?: string }> = [];
-  for (const em of events) for (const n of participants(em.event.name)) if (!seen.has(n) && topics.length < 6) { seen.add(n); topics.push({ name: n, sport: em.event.sport }); }
+  for (const em of events) for (const n of participants(em.event.name)) if (!seen.has(n) && topics.length < 8) { seen.add(n); topics.push({ name: n, sport: em.event.sport }); }
   const rows = await Promise.all(
     topics.map(async (t) => {
       const [h, p] = await Promise.all([getNews(newsTopic(t.name, t.sport), 1), getPortrait(t.name, t.sport)]);
       return { t, h: h[0] as Headline | undefined, p };
     }),
   );
-  const shown = rows.filter((r) => r.h);
+  const found = rows.filter((r) => r.h);
+  const shown = found.slice(0, found.length >= 6 ? 6 : found.length >= 3 ? 3 : found.length); // whole rows only, so no gaps
   if (shown.length === 0) return null;
   return (
     <section aria-labelledby="news" className="flex flex-col gap-gutter-md">
-      <h2 id="news" className="font-headline text-headline-sm">In the news</h2>
+      <h2 id="news" className="font-headline text-headline-md tracking-tight">In the news</h2>
       <ul className="grid gap-gutter-md grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
         {shown.map(({ t, h, p }) => (
           <li key={t.name}>
-            <a href={h!.url} target="_blank" rel="noopener noreferrer" className="lift flex gap-gutter-md rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 p-gutter-md h-full">
-              <Avatar name={t.name} portrait={p} size={52} />
-              <span className="flex flex-col gap-gutter-xs min-w-0">
-                <span className="font-label text-label-md text-light-primary dark:text-dark-primary">{t.name}</span>
-                <span className="font-title text-title-sm line-clamp-3">{h!.title}</span>
+            <a href={h!.url} target="_blank" rel="noopener noreferrer" className="lift group flex flex-col rounded-xl overflow-hidden border border-light-outline-variant/50 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-dark-surface-container-low h-full">
+              <span className="block h-[150px] overflow-hidden relative">
+                {h!.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={h!.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                ) : (
+                  <Cover name={t.name} portrait={p} />
+                )}
+                <span className="absolute left-3 bottom-3 px-gutter-sm py-0.5 rounded-full bg-black/60 text-white font-label text-label-md backdrop-blur">{t.name}</span>
+              </span>
+              <span className="p-gutter-md flex flex-col gap-gutter-xs">
+                <span className="font-title text-title-md leading-snug line-clamp-3">{h!.title}</span>
                 <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant inline-flex items-center gap-1">
                   {h!.source} {h!.at ? `· ${ago(h!.at)}` : ""} <Icon name="north_east" size={12} />
                 </span>

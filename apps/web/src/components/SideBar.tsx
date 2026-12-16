@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Logo } from "./Logo";
 import { Icon } from "./Icon";
 import { SideNav } from "./Nav";
 import { ThemeToggle } from "./ThemeToggle";
@@ -25,7 +26,7 @@ export function SideBar() {
       <div className="flex flex-col gap-gutter-xl">
         <div className="sb-row flex items-center justify-between">
           <Link href="/" aria-label="Pinion home" className="flex items-center gap-gutter-sm">
-            <span className="w-8 h-8 shrink-0 rounded-md bg-gradient-to-br from-light-primary to-light-secondary dark:from-dark-primary dark:to-dark-secondary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-headline text-title-md shadow-[0_0_18px_-2px] shadow-light-primary/50 dark:shadow-dark-primary/50">P</span>
+            <Logo size={32} />
             <span className="sb-hide font-headline text-headline-sm">Pinion</span>
           </Link>
           <button onClick={toggle} aria-label="Collapse or expand sidebar" className="press w-8 h-8 rounded-md inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">

@@ -17,7 +17,7 @@ const Skeleton = ({ h = 220 }: { h?: number }) => (
 
 const Head = ({ id, title, href }: { id: string; title: string; href?: string }) => (
   <div className="flex items-center justify-between">
-    <h2 id={id} className="font-headline text-headline-sm">{title}</h2>
+    <h2 id={id} className="font-headline text-headline-md tracking-tight">{title}</h2>
     {href && <Link href={href} className="min-h-[36px] inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-primary">See all</Link>}
   </div>
 );
@@ -31,6 +31,8 @@ export default async function Home() {
   const hot = hotTopics(all, now, 7);
   const watch = marketsToWatch(all, now, 6);
   const grid = "grid gap-gutter-md grid-cols-[repeat(auto-fill,minmax(270px,1fr))]";
+  const row = "flex gap-gutter-md overflow-x-auto no-scrollbar snap-x pb-1";
+  const cell = "w-[310px] shrink-0 snap-start";
 
   return (
     <Shell wide>
@@ -49,11 +51,13 @@ export default async function Home() {
       {hot.length > 1 && (
         <section aria-labelledby="hot" className="flex flex-col gap-gutter-md">
           <Head id="hot" title="Hot topics" href="/markets?sort=tossup" />
-          <div className={grid}>
+          <div className={row}>
             {hot.slice(1).map((m) => (
-              <Suspense key={m.event.symbol} fallback={<Skeleton />}>
-                <HotCard em={m} />
-              </Suspense>
+              <div key={m.event.symbol} className={`${cell} [&>article]:h-full`}>
+                <Suspense fallback={<Skeleton h={330} />}>
+                  <HotCard em={m} />
+                </Suspense>
+              </div>
             ))}
           </div>
         </section>
@@ -62,9 +66,11 @@ export default async function Home() {
       {watch.length > 0 && (
         <section aria-labelledby="watch" className="flex flex-col gap-gutter-md">
           <Head id="watch" title="Markets to watch" href="/markets?sort=tossup&when=today" />
-          <div className={grid}>
+          <div className={row}>
             {watch.map((m) => (
-              <EventCard key={m.event.symbol} em={m} wide />
+              <div key={m.event.symbol} className={`${cell} [&>article]:h-full`}>
+                <EventCard em={m} wide />
+              </div>
             ))}
           </div>
         </section>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AuthControls } from "./AuthControls";
+import { Footer } from "./Footer";
 import { Icon } from "./Icon";
 import { BottomTabs } from "./Nav";
 import { OfflineBanner } from "./OfflineBanner";
@@ -36,6 +37,7 @@ export function Shell({ children, rail, wide = false }: { children: ReactNode; r
           <main className={`flex-1 min-w-0 flex flex-col gap-section w-full mx-auto ${wide ? "max-w-[1500px]" : "max-w-3xl"}`}>{children}</main>
           {rail && <aside className="hidden lg:block w-[340px] shrink-0 sticky top-[84px]">{rail}</aside>}
         </div>
+        <Footer />
       </div>
       <BottomTabs />
     </div>
