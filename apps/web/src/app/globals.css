@@ -67,3 +67,13 @@ html[data-sb="1"] .sb-show { display: inline-flex; }
 html[data-sb="1"] .sb-row { flex-direction: column; gap: 12px; }
 html[data-sb="1"] .sb-foot { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .sb-anim .sb { transition: none; } }
+
+/* Whole site shown at 80% of its design size. */
+html { zoom: 0.8; }
+/* Zoom shrinks viewport units in Chromium and Safari, so full-height pieces are stretched back to the real screen height. */
+html .h-screen { height: 125vh; }
+html .min-h-screen { min-height: 125vh; }
+@supports (-moz-appearance: none) {
+  html .h-screen { height: 100vh; }
+  html .min-h-screen { min-height: 100vh; }
+}

@@ -54,7 +54,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
   }
 
   return (
-    <section aria-label="Quick order" className="glass lg:min-h-[calc(100vh-140px)] rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 p-gutter-lg flex flex-col gap-gutter-lg shadow-[0_0_40px_-18px] shadow-light-primary dark:shadow-dark-primary">
+    <section aria-label="Quick order" className="glass lg:min-h-[calc(125vh-140px)] rounded-xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 p-gutter-lg flex flex-col gap-gutter-lg shadow-[0_0_40px_-18px] shadow-light-primary dark:shadow-dark-primary">
       <h2 className="font-headline text-headline-sm">Order ticket</h2>
 
       {groups.length > 1 && (
