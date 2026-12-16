@@ -40,7 +40,7 @@ export function Shell({ children, rail }: { children: ReactNode; rail?: ReactNod
             </div>
             <div className="flex items-center gap-gutter-sm">
               <AuthControls />
-              <Link href="/wallet" className="min-h-[44px] px-gutter-md rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-gutter-xs">
+              <Link href="/wallet" className="min-h-[36px] px-gutter-md rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-gutter-xs">
                 <Icon name="add" size={18} /> Deposit
               </Link>
               <ThemeToggle className="lg:hidden" />

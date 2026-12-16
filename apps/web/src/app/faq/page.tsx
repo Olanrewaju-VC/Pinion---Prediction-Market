@@ -49,7 +49,7 @@ export default function Faq() {
     <Shell>
       <div className="flex items-center justify-between gap-gutter-md flex-wrap">
         <h1 className="font-headline text-headline-md">FAQ</h1>
-        <Link href="/demo" className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center">
+        <Link href="/demo" className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center">
           Try the demo
         </Link>
       </div>
@@ -59,7 +59,7 @@ export default function Faq() {
           <div className="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant overflow-hidden">
             {s.items.map((i) => (
               <details key={i.q} className="group bg-light-surface-container-low dark:bg-dark-surface-container-low">
-                <summary className="min-h-[56px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer list-none font-label text-label-lg [&::-webkit-details-marker]:hidden">
+                <summary className="min-h-[40px] px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer list-none font-label text-label-lg [&::-webkit-details-marker]:hidden">
                   {i.q}
                   <span className="material-symbols-outlined transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
                 </summary>

@@ -13,7 +13,7 @@ const MAX_OPTIONS = [
 ];
 
 const select =
-  "min-h-[44px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface";
+  "min-h-[36px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface";
 
 export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: string[] }) {
   const router = useRouter();
@@ -32,7 +32,7 @@ export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: 
   const active = ["q", "sport", "league", "when", "type", "max", "sort"].filter((k) => get(k) && !(k === "sort" && get(k) === "soonest"));
 
   const chip = (on: boolean) =>
-    `shrink-0 min-h-[44px] px-gutter-lg rounded-full font-label text-label-md inline-flex items-center transition-colors ${
+    `shrink-0 min-h-[36px] px-gutter-lg rounded-full font-label text-label-md inline-flex items-center transition-colors ${
       on
         ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
         : "bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"
@@ -60,7 +60,7 @@ export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: 
           onChange={(e) => {
             if (e.target.value === "") set("q", "");
           }}
-          className="w-full min-h-[48px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant pl-12 pr-gutter-md font-body text-body-md"
+          className="w-full min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant pl-12 pr-gutter-md font-body text-body-md"
         />
       </form>
 
@@ -106,7 +106,7 @@ export function MarketFilters({ sports, leagues }: { sports: string[]; leagues: 
       </div>
 
       {active.length > 0 && (
-        <Link href={path} className="self-start min-h-[44px] inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary">
+        <Link href={path} className="self-start min-h-[36px] inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary">
           <Icon name="filter_alt_off" size={18} /> Clear all filters
         </Link>
       )}

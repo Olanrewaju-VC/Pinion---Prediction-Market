@@ -20,7 +20,7 @@ export default function Account() {
       <ul className="flex flex-col gap-gutter-sm">
         {LINKS.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="min-h-[56px] px-gutter-lg py-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center gap-gutter-md">
+            <Link href={l.href} className="min-h-[40px] px-gutter-lg py-gutter-md rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center gap-gutter-md">
               <Icon name={l.icon} className="text-light-primary dark:text-dark-primary" />
               <span className="flex-1 font-label text-label-lg">{l.label}</span>
               <Icon name="chevron_right" />

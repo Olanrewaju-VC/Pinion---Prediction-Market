@@ -12,12 +12,12 @@ export function WelcomeBanner() {
         <h2 className="font-display text-headline-lg">Trade what you know</h2>
         <div className="flex gap-gutter-sm flex-wrap">
           <SignUpButton mode="modal">
-            <button className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Create account</button>
+            <button className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Create account</button>
           </SignUpButton>
           <SignInButton mode="modal">
-            <button className="min-h-[44px] px-gutter-lg rounded-md border border-current font-label text-label-lg">Log in</button>
+            <button className="min-h-[36px] px-gutter-lg rounded-md border border-current font-label text-label-lg">Log in</button>
           </SignInButton>
-          <Link href="/demo" className="min-h-[44px] px-gutter-md inline-flex items-center gap-1 font-label text-label-lg">
+          <Link href="/demo" className="min-h-[36px] px-gutter-md inline-flex items-center gap-1 font-label text-label-lg">
             Try the demo <Icon name="arrow_forward" size={18} />
           </Link>
         </div>

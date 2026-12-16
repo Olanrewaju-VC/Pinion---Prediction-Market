@@ -62,7 +62,7 @@ export function WalletView() {
           <h2 className="font-headline text-headline-sm">Test funds</h2>
           <div className="flex gap-gutter-sm flex-wrap">
             {[10000, 50000, 200000].map((a) => (
-              <button key={a} disabled={topping} onClick={async () => { setTopping(true); try { await topUp({ amountNgn: a }); } finally { setTopping(false); } }} className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50 tabular-nums">
+              <button key={a} disabled={topping} onClick={async () => { setTopping(true); try { await topUp({ amountNgn: a }); } finally { setTopping(false); } }} className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50 tabular-nums">
                 + ₦{a.toLocaleString("en-NG")}
               </button>
             ))}
@@ -73,7 +73,7 @@ export function WalletView() {
       <section className={box} aria-label="Deposit or withdraw">
         <div role="tablist" className="grid grid-cols-2 gap-gutter-xs rounded-md bg-light-surface-container dark:bg-dark-surface-container p-1">
           {(["deposit", "withdraw"] as const).map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-[44px] rounded-md font-label text-label-lg capitalize ${tab === t ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary" : ""}`}>
+            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-[36px] rounded-md font-label text-label-lg capitalize ${tab === t ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary" : ""}`}>
               {t}
             </button>
           ))}
@@ -83,7 +83,7 @@ export function WalletView() {
           <>
             <div className="flex flex-col gap-gutter-xs">
               {[{ n: "Paystack", d: "Card, Bank Transfer, USSD" }, { n: "OPay", d: "Instant OPay Wallet" }].map((m, i) => (
-                <div key={m.n} className="min-h-[56px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between opacity-60">
+                <div key={m.n} className="min-h-[40px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between opacity-60">
                   <div><p className="font-label text-label-lg">{m.n}</p><p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">{m.d}</p></div>
                   <Icon name={i === 0 ? "check_circle" : "radio_button_unchecked"} />
                 </div>
@@ -91,11 +91,11 @@ export function WalletView() {
             </div>
             <label className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md">Deposit amount (₦)</span>
-              <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className="min-h-[48px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric text-numeric-md tabular-nums" />
+              <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className="min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric text-numeric-md tabular-nums" />
             </label>
             <div className="flex gap-gutter-sm flex-wrap">
               {AMOUNTS.map((a) => (
-                <button key={a} onClick={() => setAmount(String(a))} className="min-h-[44px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md tabular-nums">₦{a.toLocaleString("en-NG")}</button>
+                <button key={a} onClick={() => setAmount(String(a))} className="min-h-[36px] px-gutter-md rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md tabular-nums">₦{a.toLocaleString("en-NG")}</button>
               ))}
             </div>
           </>
@@ -103,7 +103,7 @@ export function WalletView() {
 
         {tab === "withdraw" && <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Bank withdrawals are coming soon.</p>}
 
-        <button disabled className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">
+        <button disabled className="min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">
           {tab === "deposit" ? `Deposit ₦${Number(amount || 0).toLocaleString("en-NG")}` : "Withdraw"}
         </button>
         <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">

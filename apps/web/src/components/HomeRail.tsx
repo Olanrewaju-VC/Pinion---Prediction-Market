@@ -4,7 +4,7 @@ import Link from "next/link";
 import { formatContracts, formatNgn } from "@pinion/money";
 import { api } from "../../convex/_generated/api";
 
-const link = "min-h-[44px] rounded-md font-label text-label-lg inline-flex items-center justify-center";
+const link = "min-h-[36px] rounded-md font-label text-label-lg inline-flex items-center justify-center";
 
 function Positions() {
   const orders = useQuery(api.orders.mine);

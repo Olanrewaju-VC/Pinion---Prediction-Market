@@ -19,7 +19,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
 
   return (
     <article
-      className={`${wide ? "" : "shrink-0 w-[320px] sm:w-[340px]"} relative rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md transition-colors hover:border-light-primary dark:hover:border-dark-primary focus-within:border-light-primary dark:focus-within:border-dark-primary`}
+      className={`${wide ? "" : "shrink-0 w-[290px] sm:w-[310px]"} relative rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md transition-colors hover:border-light-primary dark:hover:border-dark-primary focus-within:border-light-primary dark:focus-within:border-dark-primary`}
     >
       <div className="flex items-center justify-between gap-gutter-sm">
         <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{leagueLabel(em.event)}</span>
@@ -72,7 +72,7 @@ export function EventCard({ em, wide = false }: { em: EventMarket; wide?: boolea
 
       <div className="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
         <span>{g.kind === "multi" ? "Buy only. " : ""}Each pays {payoutNgn()}</span>
-        <span>Traded {volume(g.volumeUsd)}</span>
+        {Number(g.volumeUsd) > 0 && <span>Traded {volume(g.volumeUsd)}</span>}
       </div>
     </article>
   );

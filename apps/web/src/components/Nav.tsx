@@ -24,7 +24,7 @@ export function SideNav() {
             key={i.href}
             href={i.href}
             aria-current={on ? "page" : undefined}
-            className={`min-h-[44px] px-gutter-md rounded-md flex items-center gap-gutter-md font-label text-label-lg ${
+            className={`min-h-[36px] px-gutter-md rounded-md flex items-center gap-gutter-md font-label text-label-lg ${
               on
                 ? "bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container"
                 : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
@@ -53,7 +53,7 @@ export function BottomTabs() {
             key={i.href}
             href={i.href}
             aria-current={on ? "page" : undefined}
-            className={`min-h-[56px] flex flex-col items-center justify-center gap-0.5 font-label text-label-sm ${
+            className={`min-h-[40px] flex flex-col items-center justify-center gap-0.5 font-label text-label-sm ${
               on ? "text-light-primary dark:text-dark-primary" : "text-light-on-surface-variant dark:text-dark-on-surface-variant"
             }`}
           >

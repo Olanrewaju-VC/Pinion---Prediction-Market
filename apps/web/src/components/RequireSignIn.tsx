@@ -14,10 +14,10 @@ export function RequireSignIn({ children, what }: { children: ReactNode; what: s
           <h2 className="font-headline text-headline-sm">Sign in to see {what}</h2>
           <div className="flex gap-gutter-sm">
             <SignInButton mode="modal">
-              <button className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Sign in</button>
+              <button className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Sign in</button>
             </SignInButton>
             <SignUpButton mode="modal">
-              <button className="min-h-[44px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">Create account</button>
+              <button className="min-h-[36px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">Create account</button>
             </SignUpButton>
           </div>
         </div>

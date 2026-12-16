@@ -11,7 +11,7 @@ export function SignOutRow() {
         <p className="font-label text-label-lg truncate">{user.fullName ?? user.primaryEmailAddress?.emailAddress}</p>
         {user.fullName && <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">{user.primaryEmailAddress?.emailAddress}</p>}
       </div>
-      <button onClick={() => signOut({ redirectUrl: "/" })} className="min-h-[44px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Sign out</button>
+      <button onClick={() => signOut({ redirectUrl: "/" })} className="min-h-[36px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Sign out</button>
     </div>
   );
 }

@@ -4,8 +4,8 @@ import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 
 const box = "rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-gutter-md";
-const btn = "min-h-[44px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md disabled:opacity-50";
-const input = "min-h-[48px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric tabular-nums w-full";
+const btn = "min-h-[36px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md disabled:opacity-50";
+const input = "min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric tabular-nums w-full";
 const until = (ms: number) => (ms > 8e15 ? "permanently" : `until ${new Date(ms).toLocaleDateString("en-NG", { dateStyle: "medium" })}`);
 
 export function LimitsView() {

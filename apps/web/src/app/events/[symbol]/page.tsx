@@ -43,7 +43,7 @@ export default async function EventPage({
 
   return (
     <Shell rail={ticket}>
-      <Link href="/markets" className="min-h-[44px] inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary">
+      <Link href="/markets" className="min-h-[36px] inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary dark:text-dark-primary">
         <Icon name="arrow_back" size={18} /> Markets
       </Link>
 
@@ -79,7 +79,7 @@ export default async function EventPage({
                 {o.instrument.tradable && o.buyPriceUsd ? (
                   <Link
                     href={`/events/${em.event.symbol}?pick=${encodeURIComponent(o.instrument.symbol)}&side=yes`}
-                    className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-1 shrink-0"
+                    className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-1 shrink-0"
                   >
                     <Icon name="check" size={16} /> YES {ngnFromUsd(o.buyPriceUsd)}
                   </Link>

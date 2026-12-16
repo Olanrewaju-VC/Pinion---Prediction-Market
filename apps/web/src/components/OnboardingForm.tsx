@@ -21,7 +21,7 @@ export function OnboardingForm() {
     return (
       <div className="flex flex-col gap-gutter-md items-start">
         <p className="font-body text-body-md">You have already confirmed this.</p>
-        <button onClick={() => router.push("/account/kyc")} className="min-h-[44px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Continue to verification</button>
+        <button onClick={() => router.push("/account/kyc")} className="min-h-[36px] px-gutter-lg rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Continue to verification</button>
       </div>
     );
   }
@@ -51,7 +51,7 @@ export function OnboardingForm() {
       <button
         disabled={!checked || busy || (needsCaptcha && !token)}
         onClick={submit}
-        className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
+        className="min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
       >
         Confirm age & continue to KYC
       </button>

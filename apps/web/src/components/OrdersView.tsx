@@ -59,7 +59,7 @@ export function PortfolioView() {
               {o.status === "filled" && (
                 <div className="flex gap-gutter-sm items-center flex-wrap">
                   <span className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Result {o.settleAt ? `about ${new Date(o.settleAt).toLocaleTimeString("en-NG", { timeStyle: "short" })}` : "soon"}</span>
-                  <button onClick={async () => { const r = await sell({ orderId: o._id }); setNote(r.ok ? `Sold for ${formatNgn(r.proceedsNgn)}` : r.error); }} className="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Sell now</button>
+                  <button onClick={async () => { const r = await sell({ orderId: o._id }); setNote(r.ok ? `Sold for ${formatNgn(r.proceedsNgn)}` : r.error); }} className="min-h-[36px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Sell now</button>
                 </div>
               )}
               {o.status !== "filled" && (

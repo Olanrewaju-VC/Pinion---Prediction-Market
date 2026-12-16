@@ -66,7 +66,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
               setSymbol(g.outcomes[0]?.symbol);
               setSide("yes");
             }}
-            className="min-h-[44px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-label text-label-lg"
+            className="min-h-[36px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-label text-label-lg"
           >
             {groups.map((g) => (
               <option key={g.key} value={g.key}>
@@ -85,7 +85,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
             role="radio"
             aria-checked={o.symbol === outcome.symbol}
             onClick={() => setSymbol(o.symbol)}
-            className={`min-h-[44px] px-gutter-md rounded-md border text-left font-label text-label-lg flex items-center justify-between ${
+            className={`min-h-[36px] px-gutter-md rounded-md border text-left font-label text-label-lg flex items-center justify-between ${
               o.symbol === outcome.symbol
                 ? "border-light-primary dark:border-dark-primary bg-light-primary-container/20 dark:bg-dark-primary-container/40"
                 : "border-light-outline-variant dark:border-dark-outline-variant"
@@ -129,7 +129,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
           inputMode="decimal"
           value={stake}
           onChange={(e) => setStake(e.target.value.replace(/[^\d.]/g, ""))}
-          className="min-h-[48px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric text-numeric-md tabular-nums"
+          className="min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric text-numeric-md tabular-nums"
         />
       </label>
 
@@ -155,7 +155,7 @@ export function OrderTicket({ eventSymbol, eventName, groups, ngnPerUsd, feeUsd,
         type="button"
         disabled={busy || !isAuthenticated || !testMode?.enabled || testMode.paused || !quote?.ok || !instrument}
         onClick={submit}
-        className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
+        className="min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50"
       >
         {busy ? "Placing order…" : `Place order${buying ? ` · ${buying}` : ""}`}
       </button>

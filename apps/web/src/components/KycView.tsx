@@ -58,7 +58,7 @@ export function KycView() {
             </li>
           ))}
         </ul>
-        <button disabled className="min-h-[48px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">Submit & continue to Pinion</button>
+        <button disabled className="min-h-[40px] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">Submit & continue to Pinion</button>
         <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Identity checks are coming soon.</p>
       </section>
     </div>

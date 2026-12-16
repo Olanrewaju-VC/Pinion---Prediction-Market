@@ -62,7 +62,7 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
             <p className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Practice cash</p>
             <p className="font-numeric text-numeric-lg tabular-nums">{formatNgn(String(cash), { fixed: true })}</p>
           </div>
-          <button onClick={() => save([])} className="min-h-[44px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Start over</button>
+          <button onClick={() => save([])} className="min-h-[36px] px-gutter-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Start over</button>
         </div>
       </section>
 
@@ -74,7 +74,7 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
           <p className="font-body text-body-md">Buy YES · {pick.o.label}</p>
           <label className="flex flex-col gap-1">
             <span className="font-label text-label-md">Stake (₦)</span>
-            <input inputMode="numeric" value={stake} onChange={(e) => setStake(e.target.value.replace(/[^0-9]/g, ""))} className="min-h-[48px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric tabular-nums" />
+            <input inputMode="numeric" value={stake} onChange={(e) => setStake(e.target.value.replace(/[^0-9]/g, ""))} className="min-h-[40px] rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-numeric tabular-nums" />
           </label>
           {quote.ok ? (
             <dl className="grid grid-cols-2 gap-x-gutter-md gap-y-1 font-body text-body-md tabular-nums">
@@ -87,8 +87,8 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
             <p role="alert" className="font-body text-body-md text-light-error dark:text-dark-error">{quote.errors[0]?.message}</p>
           )}
           <div className="flex gap-gutter-sm">
-            <button onClick={buy} disabled={!quote.ok} className="min-h-[48px] flex-1 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">Buy</button>
-            <button onClick={() => setPick(null)} className="min-h-[48px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">Cancel</button>
+            <button onClick={buy} disabled={!quote.ok} className="min-h-[40px] flex-1 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg disabled:opacity-50">Buy</button>
+            <button onClick={() => setPick(null)} className="min-h-[40px] px-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">Cancel</button>
           </div>
         </section>
       )}
@@ -122,7 +122,7 @@ export function PracticeLedger({ events, ngnPerUsd, feeUsd, minOrderNgn }: { eve
             </div>
             <div className="flex gap-gutter-sm flex-wrap">
               {ev.outcomes.map((o) => (
-                <button key={o.instrument} onClick={() => { setMsg(null); setPick({ ev, o }); }} className="min-h-[44px] px-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-md inline-flex items-center gap-1 tabular-nums">
+                <button key={o.instrument} onClick={() => { setMsg(null); setPick({ ev, o }); }} className="min-h-[36px] px-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-md inline-flex items-center gap-1 tabular-nums">
                   <Icon name="check" size={14} /> {o.label} · {formatNgn(String(Number(o.priceUsd) * Number(ngnPerUsd)), { fixed: true })}
                 </button>
               ))}

@@ -26,7 +26,7 @@ export default async function Home() {
         <section aria-labelledby="live-now" className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between">
             <h2 id="live-now" className="font-headline text-headline-sm">Live now</h2>
-            <Link href="/markets" className="min-h-[44px] inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-primary">See all</Link>
+            <Link href="/markets" className="min-h-[36px] inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-primary">See all</Link>
           </div>
           <div className="flex gap-gutter-md overflow-x-auto no-scrollbar pb-1">
             {live.slice(0, 8).map((m) => (
