@@ -154,7 +154,7 @@ export const settleOne = internalMutation({
 
 export const listOpen = internalQuery({
   args: {},
-  handler: async (ctx) => await ctx.db.query("orders").filter((q) => q.eq(q.field("status"), "filled")).take(200),
+  handler: async (ctx) => await ctx.db.query("orders").withIndex("by_status", (q) => q.eq("status", "filled")).take(200),
 });
 
 /** The exchange's official settlement value for one instrument: 1 = it happened, 0 = it did not. Null until it ends. */

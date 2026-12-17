@@ -60,12 +60,13 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_clientOid", ["clientOid"])
-    .index("by_user", ["userId", "createdAt"]),
+    .index("by_user", ["userId", "createdAt"])
+    .index("by_status", ["status"]),
 
   /** Instruments someone is looking at or holds. A background job samples their prices for the chart. */
-  watched: defineTable({ instrument: v.string(), lastSeen: v.number() }).index("by_instrument", ["instrument"]),
+  watched: defineTable({ instrument: v.string(), lastSeen: v.number() }).index("by_instrument", ["instrument"]).index("by_lastSeen", ["lastSeen"]),
 
-  priceSnapshots: defineTable({ instrument: v.string(), t: v.number(), ask: v.optional(v.number()), bid: v.optional(v.number()) }).index("by_instrument", ["instrument", "t"]),
+  priceSnapshots: defineTable({ instrument: v.string(), t: v.number(), ask: v.optional(v.number()), bid: v.optional(v.number()) }).index("by_instrument", ["instrument", "t"]).index("by_t", ["t"]),
 
   watchlist: defineTable({
     userId: v.id("users"),

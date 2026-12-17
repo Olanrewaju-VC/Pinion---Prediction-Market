@@ -48,9 +48,9 @@ export const save = internalMutation({
   handler: async (ctx, { rows }) => {
     for (const r of rows) await ctx.db.insert("priceSnapshots", r);
     // Tidy up: drop a batch of snapshots older than a week, and watched entries idle for a day
-    const old = await ctx.db.query("priceSnapshots").filter((q) => q.lt(q.field("t"), Date.now() - 7 * DAY)).take(200);
+    const old = await ctx.db.query("priceSnapshots").withIndex("by_t", (q) => q.lt("t", Date.now() - 7 * DAY)).take(200);
     for (const o of old) await ctx.db.delete(o._id);
-    const idle = await ctx.db.query("watched").filter((q) => q.lt(q.field("lastSeen"), Date.now() - DAY)).take(50);
+    const idle = await ctx.db.query("watched").withIndex("by_lastSeen", (q) => q.lt("lastSeen", Date.now() - DAY)).take(50);
     for (const w of idle) await ctx.db.delete(w._id);
   },
 });
